@@ -41,6 +41,9 @@ assert_eq!(
 # fn main() {}
 ```
 
+IS-08 requests can be checked against the restrictions of the inputs and outputs by means of
+`MapActivationRequest::check_constraints`, which doesn't need an additional feature.
+
 Types shared between specifications are in the `common` module, which is always available.
 
 ## Example

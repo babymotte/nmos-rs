@@ -33,6 +33,11 @@
 //! # Ok::<(), serde_json::Error>(())
 //! ```
 //!
+//! # Checking constraints
+//!
+//! Inputs and outputs may restrict what can be routed. `MapActivationRequest` has a method
+//! `check_constraints` for checking whether the resulting mapping respects these restrictions.
+//!
 //! # Leniency
 //!
 //! Attributes which are required by the JSON schemas must be present, and unknown ones are rejected
@@ -41,7 +46,8 @@
 //! * UUIDs are not checked for their version and variant
 //! * the IDs of inputs, outputs and activations are plain strings
 //! * lists may be empty where the schema demands at least one element, and may contain duplicates
-//! * the mapping is not checked against the capabilities of the inputs and outputs
+//! * the mapping is not checked against the capabilities of the inputs and outputs, unless
+//!   `check_constraints` is called
 //!
 //! On the other hand, some rules are enforced which are part of the specification's text, but not of
 //! the schemas:

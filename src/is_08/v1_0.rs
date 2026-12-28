@@ -1,7 +1,10 @@
 //! AMWA IS-08 v1.0, see <https://specs.amwa.tv/is-08/v1.0>
 
+mod check;
+
 #[doc(inline)]
 pub use crate::common::{Activation, ActivationMode, ErrorResponse};
+pub use check::ConstraintError;
 
 use crate::common::{ApiVersion, Extensions, ParseError, TaiTimestamp, present, required_nullable};
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error};

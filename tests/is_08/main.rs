@@ -3,4 +3,5 @@
 #[path = "../common/mod.rs"]
 mod spec;
 
+mod constraint_check;
 mod v1_0;
