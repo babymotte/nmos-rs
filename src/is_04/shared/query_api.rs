@@ -78,8 +78,14 @@ macro_rules! define_data_grain {
         use uuid::Uuid;
 
         /// A message sent by the Query API via WebSocket.
+        ///
+        /// `R` is the type of the resources. If the subscription makes use of `query.downgrade`, a
+        /// message may contain resources of earlier API versions, which possibly lack attributes
+        /// required by this version. A single one of them makes deserializing the entire message
+        /// fail. To avoid that, use [`serde_json::Value`] and deserialize the resources
+        /// individually.
         #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-        pub struct DataGrain {
+        pub struct DataGrain<R = Resource> {
             /// Type of the grain
             pub grain_type: GrainType,
             /// ID of the Query API instance
@@ -97,7 +103,7 @@ macro_rules! define_data_grain {
             /// Not meaningful for the Query API, may be ignored
             pub duration: Rational,
             /// Payload
-            pub grain: GrainPayload,
+            pub grain: GrainPayload<R>,
             /// Attributes not defined by the schema
             #[serde(flatten)]
             pub extensions: Extensions,
@@ -105,14 +111,14 @@ macro_rules! define_data_grain {
 
         /// The payload of a `DataGrain`.
         #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-        pub struct GrainPayload {
+        pub struct GrainPayload<R = Resource> {
             /// Type of the payload
             #[serde(rename = "type")]
             pub payload_type: PayloadType,
             /// The type of resources subscribed to
             pub topic: Topic,
             /// Changes which have occurred. Must not be empty
-            pub data: Vec<ResourceChange>,
+            pub data: Vec<ResourceChange<R>>,
             /// Attributes not defined by the schema
             #[serde(flatten)]
             pub extensions: Extensions,
@@ -120,15 +126,17 @@ macro_rules! define_data_grain {
 
         /// A change of a resource.
         #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-        pub struct ResourceChange {
+        // by default serde would also require `R: Default`
+        #[serde(bound(deserialize = "R: Deserialize<'de>"))]
+        pub struct ResourceChange<R = Resource> {
             /// ID of the resource
             pub path: Uuid,
             /// The resource before the change, `None` if it didn't exist
             #[serde(default, skip_serializing_if = "Option::is_none")]
-            pub pre: Option<Resource>,
+            pub pre: Option<R>,
             /// The resource after the change, `None` if it no longer exists
             #[serde(default, skip_serializing_if = "Option::is_none")]
-            pub post: Option<Resource>,
+            pub post: Option<R>,
             /// Attributes not defined by the schema
             #[serde(flatten)]
             pub extensions: Extensions,

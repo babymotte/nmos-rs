@@ -182,3 +182,40 @@ fn invalid_flows() {
     assert!(error(json!({ "format": audio })).contains("media_type"));
     assert!(error(json!({ "media_type": "audio/L24" })).contains("format"));
 }
+
+/// With `query.downgrade`, a grain may contain resources of different versions.
+#[test]
+fn grain_with_resources_of_different_versions() {
+    use nmos_rs::is_04::v1_1;
+
+    let current = sender();
+    let old = Spec("is-04/v1.1").example("nodeapi-senderid-get-200");
+    let grain = json!({
+        "grain_type": "event",
+        "source_id": "ce5ff8e9-5325-4cce-8135-6cc8dc4c1a68",
+        "flow_id": "7ca6b8f5-ac85-4ae7-a5b4-5a3c0b2a0b1a",
+        "origin_timestamp": "1441723958:235623703",
+        "sync_timestamp": "1441723958:235623703",
+        "creation_timestamp": "1441723958:235623703",
+        "rate": { "numerator": 0, "denominator": 1 },
+        "duration": { "numerator": 0, "denominator": 1 },
+        "grain": {
+            "type": "urn:x-nmos:format:data.event",
+            "topic": "/senders/",
+            "data": [
+                { "path": current["id"], "post": current },
+                { "path": old["id"], "post": old }
+            ]
+        }
+    });
+    assert!(serde_json::from_value::<DataGrain>(grain.clone()).is_err());
+
+    let grain: DataGrain<Value> = serde_json::from_value(grain).unwrap();
+    let [current, old] = &grain.grain.data[..] else {
+        panic!()
+    };
+    let (current, old) = (current.post.clone().unwrap(), old.post.clone().unwrap());
+    assert!(serde_json::from_value::<Sender>(current).is_ok());
+    assert!(serde_json::from_value::<Sender>(old.clone()).is_err());
+    assert!(serde_json::from_value::<v1_1::Sender>(old).is_ok());
+}

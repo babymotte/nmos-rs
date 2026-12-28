@@ -196,6 +196,9 @@ macro_rules! common_tests {
                     ]
                 }
             });
+            let untyped: DataGrain<Value> =
+                $spec.round_trip("queryapi-subscriptions-websocket", grain.clone());
+            assert_eq!(untyped.grain.data[0].post.as_ref(), Some(&sender));
             let parsed: DataGrain = $spec.round_trip("queryapi-subscriptions-websocket", grain);
             let added = &parsed.grain.data[0];
             assert_eq!(added.pre, None);
