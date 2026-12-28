@@ -15,6 +15,31 @@ Each specification has its own cargo feature and module, with a submodule for ea
 | [IS-04 Discovery & Registration](https://specs.amwa.tv/is-04/)     | `is-04` (default) | `is_04::v1_0`, `is_04::v1_1`, `is_04::v1_2`, `is_04::v1_3` |
 | [IS-05 Device Connection Management](https://specs.amwa.tv/is-05/) | `is-05` (default) | `is_05::v1_0`, `is_05::v1_1`, `is_05::v1_2`                |
 
+The optional feature `constraint-check` adds methods for checking IS-05 requests against the
+constraints of a sender or receiver:
+
+```rust
+# #[cfg(feature = "constraint-check")]
+# fn main() -> Result<(), serde_json::Error> {
+use nmos_rs::is_05::v1_1::{Constraints, ReceiverPatch};
+
+let constraints: Constraints = serde_json::from_str(
+    r#"[{ "destination_port": { "minimum": 5000, "maximum": 49150 } }]"#,
+)?;
+let patch: ReceiverPatch = serde_json::from_str(
+    r#"{ "transport_params": [{ "destination_port": 80 }] }"#,
+)?;
+
+assert_eq!(
+    patch.check_constraints(&constraints).unwrap_err().to_string(),
+    "leg 0: `destination_port` is 80, but the minimum is 5000"
+);
+# Ok(())
+# }
+# #[cfg(not(feature = "constraint-check"))]
+# fn main() {}
+```
+
 Types shared between specifications are in the `common` module, which is always available.
 
 ## Example

@@ -5,6 +5,8 @@
 mod activation;
 mod base;
 mod bulk;
+#[cfg(feature = "constraint-check")]
+mod check;
 mod constraints;
 mod params;
 mod receiver;
@@ -13,6 +15,8 @@ mod sender;
 pub use activation::*;
 pub use base::*;
 pub use bulk::*;
+#[cfg(feature = "constraint-check")]
+pub use check::*;
 pub use constraints::*;
 pub use params::*;
 pub use receiver::*;

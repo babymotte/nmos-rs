@@ -10,6 +10,8 @@ pub use super::shared::{
     RtpReceiverParams, RtpSenderParams, SINGLE, Sender, SenderPatch, TransportFile,
     TransportParams,
 };
+#[cfg(feature = "constraint-check")]
+pub use super::shared::{ConstraintError, Violation};
 #[doc(inline)]
 pub use crate::common::ErrorResponse;
 
@@ -124,4 +126,24 @@ pub struct TransportFilePatch {
         skip_serializing_if = "Option::is_none"
     )]
     pub media_type: Option<Option<String>>,
+}
+
+#[cfg(feature = "constraint-check")]
+impl<P: Serialize> ReceiverPatch<P> {
+    /// Checks whether the transport parameters satisfy the constraints of the receiver, as returned
+    /// by its `/constraints` endpoint.
+    ///
+    /// Returns the first problem found. In addition to the constraints on the values, the number
+    /// of legs has to match and all parameters have to be listed in the constraints. `auto` is
+    /// always accepted, except for parameters which don't support it according to the
+    /// specification.
+    ///
+    /// This does not check whether untyped parameters conform to the specification itself. Use
+    /// `convert_params` for that.
+    pub fn check_constraints(
+        &self,
+        constraints: &[std::collections::BTreeMap<String, Constraint>],
+    ) -> Result<(), ConstraintError> {
+        super::shared::check_receiver_params(self.transport_params.as_deref(), constraints)
+    }
 }

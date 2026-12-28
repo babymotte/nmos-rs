@@ -36,6 +36,12 @@
 //! which are both optional and nullable are therefore nested `Option`s: `None` is a missing
 //! attribute, `Some(None)` is `null`.
 //!
+//! # Checking constraints
+//!
+//! With the `constraint-check` feature enabled, `SenderPatch` and `ReceiverPatch` have a method
+//! `check_constraints` for checking the transport parameters against the constraints of a sender or
+//! receiver.
+//!
 //! # Leniency
 //!
 //! Attributes which are required by the JSON schemas must be present, and unknown ones are rejected

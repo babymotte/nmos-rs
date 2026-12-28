@@ -12,6 +12,8 @@ pub use super::shared::{
     RtpReceiverParams, RtpSenderParams, SENDER, SINGLE, Sender, SenderPatch, TransportFile,
     TransportParams, WebSocketReceiverParams, WebSocketSenderParams,
 };
+#[cfg(feature = "constraint-check")]
+pub use super::shared::{ConstraintError, Violation};
 #[doc(inline)]
 pub use crate::common::{ErrorResponse, Transport};
 

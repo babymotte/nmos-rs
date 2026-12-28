@@ -56,6 +56,16 @@ impl Spec {
             .1
     }
 
+    /// The contents of a schema.
+    #[allow(dead_code)] // not used by all tests
+    pub fn schema(&self, name: &str) -> Value {
+        self.files("schemas")
+            .into_iter()
+            .find(|(n, _)| self.strip_version(n) == name)
+            .unwrap_or_else(|| panic!("no such schema: {name}"))
+            .1
+    }
+
     /// Checks whether a value conforms to a schema.
     pub fn validate(&self, schema: &str, value: &Value) -> Result<(), String> {
         let mut registry = Registry::new();
