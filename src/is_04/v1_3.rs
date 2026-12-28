@@ -19,12 +19,13 @@ mod source;
 
 pub use super::shared::{
     AudioChannel, AudioSource, ChannelSymbol, Clock, ClockName, CodedAudioFlow, CodedVideoFlow,
-    Colorspace, ComponentName, ControlType, DeviceType, DidSdid, ErrorResponse, Format,
-    GenericFlow, GenericSource, InterlaceMode, InternalClock, InvalidClockName, LldpId, MediaType,
-    Protocol, PtpClock, PtpVersion, RawAudioFlow, RawVideoFlow, ReceiverSubscription, ResourceCore,
-    SdiAncillaryFlow, SenderSubscription, TransferCharacteristic, Transport, VideoAttributes,
-    VideoComponent,
+    Colorspace, ComponentName, ControlType, DeviceType, DidSdid, Format, GenericFlow,
+    GenericSource, InterlaceMode, InternalClock, InvalidClockName, LldpId, MediaType, Protocol,
+    PtpClock, PtpVersion, RawAudioFlow, RawVideoFlow, ReceiverSubscription, ResourceCore,
+    SdiAncillaryFlow, SenderSubscription, TransferCharacteristic, VideoAttributes, VideoComponent,
 };
+#[doc(inline)]
+pub use crate::common::{ErrorResponse, Transport};
 pub use device::*;
 pub use flow::*;
 pub use node::*;

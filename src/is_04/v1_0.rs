@@ -61,7 +61,9 @@ mod resource {
     crate::is_04::shared::define_resource!();
 }
 
-pub use super::shared::{DeviceType, ErrorResponse, Format, Transport, before_v1_3::Service};
+pub use super::shared::{DeviceType, Format, before_v1_3::Service};
+#[doc(inline)]
+pub use crate::common::{ErrorResponse, Transport};
 pub use resource::*;
 
 use crate::common::{ApiVersion, Extensions, Tags, TaiTimestamp, required_nullable};

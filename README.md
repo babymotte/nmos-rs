@@ -10,9 +10,10 @@ functionality.
 
 Each specification has its own cargo feature and module, with a submodule for each API version.
 
-| Specification                                                  | Feature           | Modules                                                  |
-|----------------------------------------------------------------|-------------------|----------------------------------------------------------|
-| [IS-04 Discovery & Registration](https://specs.amwa.tv/is-04/) | `is-04` (default) | `is_04::v1_0`, `is_04::v1_1`, `is_04::v1_2`, `is_04::v1_3` |
+| Specification                                                      | Feature           | Modules                                                    |
+|--------------------------------------------------------------------|-------------------|------------------------------------------------------------|
+| [IS-04 Discovery & Registration](https://specs.amwa.tv/is-04/)     | `is-04` (default) | `is_04::v1_0`, `is_04::v1_1`, `is_04::v1_2`, `is_04::v1_3` |
+| [IS-05 Device Connection Management](https://specs.amwa.tv/is-05/) | `is-05` (default) | `is_05::v1_0`, `is_05::v1_1`, `is_05::v1_2`                |
 
 Types shared between specifications are in the `common` module, which is always available.
 

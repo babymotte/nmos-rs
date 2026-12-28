@@ -3,7 +3,6 @@
 //!
 //! This module is private. Each version re-exports the types that apply to it.
 
-mod error;
 mod flow;
 mod node;
 mod resource;
@@ -16,7 +15,6 @@ pub(crate) mod node_api;
 pub(crate) mod query_api;
 pub(crate) mod registration_api;
 
-pub use error::*;
 pub use flow::*;
 pub use node::*;
 pub use resource::*;

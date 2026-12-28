@@ -7,7 +7,7 @@ use nmos_rs::is_04::v1_3::{
 };
 use serde_json::{Value, json};
 
-const SPEC: Spec = Spec("v1.3");
+const SPEC: Spec = Spec("is-04/v1.3");
 
 common_tests!(SPEC, nonconforming_examples: []);
 

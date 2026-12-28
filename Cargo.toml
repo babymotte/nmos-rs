@@ -1,19 +1,21 @@
 [package]
 name = "nmos-rs"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 authors = ["Michael Bachmann <mbachmann@bbmsoft.net>"]
 description = "Rust types for the AMWA NMOS specifications"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/babymotte/nmos-rs"
-keywords = ["amwa", "nmos", "is04"]
+keywords = ["amwa", "nmos", "is04", "is05"]
 categories = ["api-bindings"]
 
 
 [features]
-default = ["is-04"]
+default = ["is-04", "is-05"]
 # AMWA IS-04 Discovery & Registration
 is-04 = []
+# AMWA IS-05 Device Connection Management
+is-05 = []
 
 [dependencies]
 serde = { version = "1.0.230", features = ["derive"] }
@@ -27,6 +29,10 @@ jsonschema = { version = "0.68.0", default-features = false }
 [[test]]
 name = "is_04"
 required-features = ["is-04"]
+
+[[test]]
+name = "is_05"
+required-features = ["is-05"]
 
 [package.metadata.docs.rs]
 all-features = true

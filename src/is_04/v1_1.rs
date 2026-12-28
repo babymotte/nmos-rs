@@ -29,15 +29,17 @@ mod resource {
 
 pub use super::shared::{
     AudioChannel, AudioSource, ChannelSymbol, Clock, ClockName, CodedAudioFlow, CodedVideoFlow,
-    Colorspace, ComponentName, ControlType, DeviceType, DidSdid, ErrorResponse, Format,
-    GenericFlow, GenericSource, InterlaceMode, InternalClock, InvalidClockName, MediaType,
-    Protocol, PtpClock, PtpVersion, RawAudioFlow, RawVideoFlow, ResourceCore, SdiAncillaryFlow,
-    TransferCharacteristic, Transport, VideoAttributes, VideoComponent,
+    Colorspace, ComponentName, ControlType, DeviceType, DidSdid, Format, GenericFlow,
+    GenericSource, InterlaceMode, InternalClock, InvalidClockName, MediaType, Protocol, PtpClock,
+    PtpVersion, RawAudioFlow, RawVideoFlow, ResourceCore, SdiAncillaryFlow, TransferCharacteristic,
+    VideoAttributes, VideoComponent,
     before_v1_3::{
         Control, Device, Endpoint, Flow, FlowDetails, NodeApi, ReceiverCaps, Service, Source,
         SourceDetails,
     },
 };
+#[doc(inline)]
+pub use crate::common::{ErrorResponse, Transport};
 pub use resource::*;
 
 use crate::common::{ApiVersion, Extensions, required_nullable};

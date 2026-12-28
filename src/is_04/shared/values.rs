@@ -20,28 +20,6 @@ pub enum Format {
 }
 
 open_enum! {
-    /// The transport used by a sender or accepted by a receiver.
-    Transport {
-        /// RTP, either unicast or multicast:
-        Rtp = "urn:x-nmos:transport:rtp",
-        /// RTP multicast:
-        RtpMulticast = "urn:x-nmos:transport:rtp.mcast",
-        /// RTP unicast:
-        RtpUnicast = "urn:x-nmos:transport:rtp.ucast",
-        /// MPEG-DASH:
-        Dash = "urn:x-nmos:transport:dash",
-        /// MQTT:
-        Mqtt = "urn:x-nmos:transport:mqtt",
-        /// WebSocket:
-        WebSocket = "urn:x-nmos:transport:websocket",
-        /// NDI:
-        Ndi = "urn:x-nmos:transport:ndi",
-        /// USB:
-        Usb = "urn:x-nmos:transport:usb",
-    }
-}
-
-open_enum! {
     /// The type of a device.
     DeviceType {
         /// Generic device:

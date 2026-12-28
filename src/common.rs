@@ -24,7 +24,7 @@ pub struct ParseError {
 }
 
 impl ParseError {
-    fn new(expected: &'static str, value: &str) -> Self {
+    pub(crate) fn new(expected: &'static str, value: &str) -> Self {
         Self {
             expected,
             value: value.to_owned(),
@@ -53,7 +53,6 @@ macro_rules! serde_as_string {
 
 /// Defines an enum for a string value whose set of permitted values may grow over time.
 /// Values without a dedicated variant are preserved in `Other`.
-#[cfg(feature = "is-04")]
 macro_rules! open_enum {
     (
         $(#[$meta:meta])*
@@ -126,7 +125,6 @@ pub(crate) use open_enum;
 ///
 /// By default serde treats a missing `Option` field like `null`; using this function via
 /// `deserialize_with` makes it an error instead.
-#[cfg(feature = "is-04")]
 pub(crate) fn required_nullable<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
 where
     D: Deserializer<'de>,
@@ -317,6 +315,40 @@ impl From<u64> for Rational {
     fn from(value: u64) -> Self {
         Self::new(value, 1)
     }
+}
+
+open_enum! {
+    /// The transport used by a sender or accepted by a receiver.
+    Transport {
+        /// RTP, either unicast or multicast:
+        Rtp = "urn:x-nmos:transport:rtp",
+        /// RTP multicast:
+        RtpMulticast = "urn:x-nmos:transport:rtp.mcast",
+        /// RTP unicast:
+        RtpUnicast = "urn:x-nmos:transport:rtp.ucast",
+        /// MPEG-DASH:
+        Dash = "urn:x-nmos:transport:dash",
+        /// MQTT:
+        Mqtt = "urn:x-nmos:transport:mqtt",
+        /// WebSocket:
+        WebSocket = "urn:x-nmos:transport:websocket",
+        /// NDI:
+        Ndi = "urn:x-nmos:transport:ndi",
+        /// USB:
+        Usb = "urn:x-nmos:transport:usb",
+    }
+}
+
+/// The body of all responses with an HTTP status code of 400 and above.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ErrorResponse {
+    /// HTTP status code
+    pub code: u16,
+    /// Human readable message suitable for being displayed to the user
+    pub error: String,
+    /// Information which may help a programmer working with the API
+    #[serde(deserialize_with = "required_nullable")]
+    pub debug: Option<String>,
 }
 
 #[cfg(test)]

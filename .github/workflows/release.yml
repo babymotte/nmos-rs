@@ -20,8 +20,12 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        # every specification has its own feature, so the crate has to work without them, too
-        features: ["--all-features", "--no-default-features"]
+        # every specification has its own feature, each of which has to work on its own
+        features:
+          - --all-features
+          - --no-default-features
+          - --no-default-features --features is-04
+          - --no-default-features --features is-05
     steps:
       - uses: actions/checkout@v7
 

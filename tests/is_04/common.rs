@@ -1,146 +1,15 @@
-use jsonschema::{Registry, Resource as SchemaResource};
-use serde::{Serialize, de::DeserializeOwned};
-use serde_json::{Value, json};
-use std::{collections::BTreeSet, fmt::Debug, fs, path::PathBuf};
+#[path = "../common/mod.rs"]
+mod spec;
 
-/// The schemas and examples of a version of the specification.
-pub struct Spec(pub &'static str);
+pub use spec::*;
 
-impl Spec {
-    fn dir(&self, name: &str) -> PathBuf {
-        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/data/is-04")
-            .join(self.0)
-            .join(name)
-    }
-
-    /// The names of some files contain the version of the API, e.g. `nodeapi-v1.0-self-get-200`.
-    fn strip_version(&self, name: &str) -> String {
-        name.replace(&format!("-{}-", self.0), "-")
-    }
-
-    /// The contents of all files in a directory by name, without version and extension.
-    fn files(&self, dir: &str) -> Vec<(String, Value)> {
-        fs::read_dir(self.dir(dir))
-            .unwrap()
-            .map(|entry| {
-                let path = entry.unwrap().path();
-                let name = path.file_stem().unwrap().to_str().unwrap();
-                let contents = fs::read_to_string(&path).unwrap();
-                (
-                    self.strip_version(name),
-                    serde_json::from_str(&contents).unwrap(),
-                )
-            })
-            .collect()
-    }
-
-    pub fn example_names(&self) -> BTreeSet<String> {
-        self.files("examples")
-            .into_iter()
-            .map(|(name, _)| name)
-            .collect()
-    }
-
-    #[track_caller]
-    pub fn example(&self, name: &str) -> Value {
-        self.files("examples")
-            .into_iter()
-            .find(|(n, _)| n == name)
-            .unwrap_or_else(|| panic!("no such example: {name}"))
-            .1
-    }
-
-    /// Checks whether a value conforms to a schema.
-    pub fn validate(&self, schema: &str, value: &Value) -> Result<(), String> {
-        let mut registry = Registry::new();
-        for (name, contents) in self.files("schemas") {
-            registry = registry
-                .add(
-                    format!("http://schemas/{name}.json"),
-                    SchemaResource::from_contents(contents),
-                )
-                .unwrap();
-        }
-        let registry = registry.prepare().unwrap();
-        let validator = jsonschema::options()
-            .with_registry(&registry)
-            .build(&json!({ "$ref": format!("http://schemas/{schema}.json") }))
-            .unwrap();
-        let errors: Vec<_> = validator
-            .iter_errors(value)
-            .map(|e| e.to_string())
-            .collect();
-        if errors.is_empty() {
-            Ok(())
-        } else {
-            Err(format!("{schema}: {errors:#?}\n{value:#}"))
-        }
-    }
-
-    /// Verifies that a value survives a round trip and that the output conforms to the schema.
-    #[track_caller]
-    pub fn round_trip<T: Serialize + DeserializeOwned + PartialEq + Debug>(
-        &self,
-        schema: &str,
-        input: Value,
-    ) -> T {
-        let (parsed, output) = round_trip_unchecked(input);
-        self.validate(schema, &output).unwrap();
-        parsed
-    }
-}
-
-/// Verifies that a value survives a round trip without validating it against a schema.
-#[track_caller]
-pub fn round_trip_unchecked<T: Serialize + DeserializeOwned + PartialEq + Debug>(
-    mut input: Value,
-) -> (T, Value) {
-    // via string, since that is what users do and duplicate keys would go unnoticed otherwise
-    let parsed: T = serde_json::from_str(&input.to_string()).unwrap();
-    let output = serde_json::to_string(&parsed).unwrap();
-    assert_no_duplicate_keys(&output);
-    let output: Value = serde_json::from_str(&output).unwrap();
-    normalize(&mut input);
-    assert_eq!(input, output);
-    (parsed, output)
-}
-
-/// Adds the default denominator to all rational numbers, since it is always serialized.
-fn normalize(value: &mut Value) {
-    match value {
-        Value::Array(values) => values.iter_mut().for_each(normalize),
-        Value::Object(map) => {
-            if map.contains_key("numerator") {
-                map.entry("denominator").or_insert(json!(1));
-            }
-            map.values_mut().for_each(normalize);
-        }
-        _ => {}
-    }
-}
-
-/// `Value` silently drops duplicate keys, so compare the length of the compact representations.
-#[track_caller]
-fn assert_no_duplicate_keys(json: &str) {
-    let value: Value = serde_json::from_str(json).unwrap();
-    assert_eq!(
-        json.len(),
-        value.to_string().len(),
-        "duplicate keys: {json}"
-    );
-}
+use serde_json::Value;
 
 pub fn merge(mut a: Value, b: Value) -> Value {
     a.as_object_mut()
         .unwrap()
         .extend(b.as_object().unwrap().clone());
     a
-}
-
-/// For comparing lists whose order is not significant.
-pub fn string_set(value: Value) -> BTreeSet<String> {
-    serde_json::from_value(value).unwrap()
 }
 
 /// An example of each type of resource, along with its schema.

@@ -7,7 +7,7 @@ use nmos_rs::is_04::v1_0::{
 };
 use serde_json::{Value, json};
 
-const SPEC: Spec = Spec("v1.0");
+const SPEC: Spec = Spec("is-04/v1.0");
 
 common_tests!(SPEC, nonconforming_examples: [("nodeapi-receivertarget-put-200", "nodeapi-receiver-target"), ("nodeapi-receivertarget-put-request", "nodeapi-receiver-target")]);
 

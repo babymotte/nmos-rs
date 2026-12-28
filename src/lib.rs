@@ -7,4 +7,8 @@ pub mod common;
 #[cfg(feature = "is-04")]
 pub mod is_04;
 
+#[cfg(feature = "is-05")]
+pub mod is_05;
+
+pub use serde_json;
 pub use uuid;
