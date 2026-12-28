@@ -1,7 +1,9 @@
 //! Types shared by BCP-008-01 and BCP-008-02.
 
 use crate::common::{Extensions, open_int_enum, required_nullable};
-use crate::ms_05_02::v1_0::{NcTouchpoint, NcTouchpointResourceNmosType, NcUuid};
+use crate::ms_05_02::v1_0::{
+    NcDatatypeDescriptor, NcTouchpoint, NcTouchpointResourceNmosType, NcUuid, model,
+};
 use serde::{Deserialize, Serialize};
 
 /// The initial value of
@@ -139,9 +141,46 @@ pub(crate) fn find_resource(
     })
 }
 
+/// The descriptors of the datatypes used by both specifications.
+pub(crate) fn datatype_descriptors() -> Vec<NcDatatypeDescriptor> {
+    vec![
+        model::struct_type!(NcCounter "A counter, e.g. of the packets lost on a network interface" {
+            name: NcString "Name",
+            value: NcUint64 "Value",
+            description: NcString [nullable] "Description",
+        }),
+        model::enum_type!(NcLinkStatus
+            "Status of the network interfaces used by a sender or receiver" {
+            AllUp = 1 "All interfaces are up, equivalent to healthy",
+            SomeDown = 2 "Some interfaces are down, equivalent to partially healthy",
+            AllDown = 3 "All interfaces are down, equivalent to unhealthy",
+        }),
+        model::struct_type!(NcMethodResultCounters: NcMethodResult
+            "Method result containing counters" {
+            value: NcCounter [sequence] "The counters",
+        }),
+        model::enum_type!(NcOverallStatus "Combination of all domain specific statuses" {
+            Inactive = 0 "The sender or receiver is inactive",
+            Healthy = 1 "All statuses are healthy or neutral",
+            PartiallyHealthy = 2 "The least healthy status is partially healthy",
+            Unhealthy = 3 "The least healthy status is unhealthy",
+        }),
+        model::enum_type!(NcSynchronizationStatus "Status of the external synchronization" {
+            NotUsed = 0
+                "External synchronization is not used, or the device itself is the source. This \
+                 is a neutral status",
+            Healthy = 1 "Locked to a source",
+            PartiallyHealthy = 2
+                "Locked to a source, but it is not provided by all of the expected interfaces or \
+                 has just changed",
+            Unhealthy = 3 "Not locked to a source",
+        }),
+    ]
+}
+
 /// `NcStatusMonitor`: the base class of all status monitors. It is derived from `NcWorker`.
 pub mod nc_status_monitor {
-    use crate::ms_05_02::v1_0::{NcClassId, NcPropertyId, classes::properties};
+    use crate::ms_05_02::v1_0::{NcClassId, NcPropertyId, classes::properties, model};
 
     /// ID of the class.
     pub const CLASS_ID: NcClassId = NcClassId::from_static(&[1, 2, 2]);
@@ -154,5 +193,19 @@ pub mod nc_status_monitor {
         /// Delay in seconds before a transition to a healthier status is reported, writable: `u32`.
         /// Also the time after an activation during which statuses are reported as healthy
         STATUS_REPORTING_DELAY = 3 p 3,
+    }
+
+    model::descriptor! {
+        NcStatusMonitor "The base class of all status monitors"
+        properties {
+            overallStatus = OVERALL_STATUS: NcOverallStatus [read_only] "Overall status",
+            overallStatusMessage = OVERALL_STATUS_MESSAGE: NcString [read_only nullable]
+                "Message for the overall status",
+            statusReportingDelay = STATUS_REPORTING_DELAY: NcUint32
+                "Delay in seconds before a transition to a healthier status is reported. Also the \
+                 time after an activation during which statuses are reported as healthy",
+        }
+        methods {}
+        events {}
     }
 }

@@ -6,8 +6,11 @@ pub use crate::bcp_008::{
     NcLinkStatus, NcOverallStatus, NcSynchronizationStatus,
 };
 
-use crate::bcp_008::{find_resource, status};
-use crate::ms_05_02::v1_0::{NcTouchpoint, NcTouchpointResourceNmosType, NcUuid};
+use crate::bcp_008::{self, find_resource, status};
+use crate::ms_05_02::v1_0::{
+    NcClassDescriptor, NcDatatypeDescriptor, NcTouchpoint, NcTouchpointResourceNmosType, NcUuid,
+    model,
+};
 
 status! {
     /// Status of the reception of packets.
@@ -71,6 +74,46 @@ impl ReceiverStatuses {
     }
 }
 
+/// The standard descriptors of `NcStatusMonitor` and `NcReceiverMonitor`, see
+/// [`ms_05_02`](crate::ms_05_02::v1_0::class_descriptors).
+///
+/// The former is also used by BCP-008-02. Devices which support both specifications have to remove the
+/// duplicate.
+pub fn class_descriptors() -> Vec<NcClassDescriptor> {
+    vec![
+        classes::nc_status_monitor::descriptor(),
+        classes::nc_receiver_monitor::descriptor(),
+    ]
+}
+
+/// The standard descriptors of the datatypes used by the classes, except for those of MS-05-02, see
+/// [`ms_05_02`](crate::ms_05_02::v1_0::datatype_descriptors).
+///
+/// Some of them are also used by BCP-008-02. Devices which support both specifications have to remove the
+/// duplicates.
+pub fn datatype_descriptors() -> Vec<NcDatatypeDescriptor> {
+    let mut datatypes = bcp_008::datatype_descriptors();
+    datatypes.extend([
+        model::enum_type!(NcConnectionStatus "Status of the reception of packets" {
+            Inactive = 0 "The receiver is inactive. This is a neutral status",
+            Healthy = 1 "All required packets are received without any form of loss recovery",
+            PartiallyHealthy = 2
+                "All required packets are received, but by means of loss recovery, e.g. a \
+                 redundant leg or FEC",
+            Unhealthy = 3 "No packets are received, or there are unrecoverable errors",
+        }),
+        model::enum_type!(NcStreamStatus "Status of the validity of the received stream" {
+            Inactive = 0 "The receiver is inactive. This is a neutral status",
+            Healthy = 1 "The stream can be decoded without errors",
+            PartiallyHealthy = 2
+                "The stream can be decoded, but it is inconsistent with the expectations of the \
+                 device",
+            Unhealthy = 3 "The stream cannot be decoded",
+        }),
+    ]);
+    datatypes
+}
+
 /// The ID of the IS-04 receiver being monitored, given the
 /// [touchpoints](crate::ms_05_02::v1_0::classes::nc_object::properties::TOUCHPOINTS) of the
 /// monitor.
@@ -81,7 +124,7 @@ pub fn receiver_id(touchpoints: &[NcTouchpoint]) -> Option<NcUuid> {
     find_resource(touchpoints, NcTouchpointResourceNmosType::Receiver)
 }
 
-/// The classes: identifiers, and the arguments of their methods.
+/// The classes: identifiers, descriptors, and the arguments of their methods.
 ///
 /// There is a module for each class. It doesn't contain the elements inherited from the parent
 /// class.
@@ -96,6 +139,7 @@ pub mod classes {
         use crate::ms_05_02::v1_0::{
             Method, NcClassId, NcMethodId, NcPropertyId,
             classes::{methods, properties},
+            model,
         };
         use serde::{Deserialize, Serialize};
 
@@ -144,6 +188,55 @@ pub mod classes {
             GetLatePacketCounters = 4 m 2 {} -> Vec<NcCounter>,
             /// Resets all counters and status messages.
             ResetCountersAndMessages = 4 m 3 {} -> (),
+        }
+
+        model::descriptor! {
+            NcReceiverMonitor "Monitors a receiver"
+            properties {
+                linkStatus = LINK_STATUS: NcLinkStatus [read_only] "Link status",
+                linkStatusMessage = LINK_STATUS_MESSAGE: NcString [read_only nullable]
+                    "Message for the link status",
+                linkStatusTransitionCounter = LINK_STATUS_TRANSITION_COUNTER: NcUint64 [read_only]
+                    "Number of transitions to a less healthy link status",
+                connectionStatus = CONNECTION_STATUS: NcConnectionStatus [read_only]
+                    "Connection status",
+                connectionStatusMessage = CONNECTION_STATUS_MESSAGE: NcString [read_only nullable]
+                    "Message for the connection status",
+                connectionStatusTransitionCounter =
+                    CONNECTION_STATUS_TRANSITION_COUNTER: NcUint64 [read_only]
+                        "Number of transitions to a less healthy connection status",
+                externalSynchronizationStatus =
+                    EXTERNAL_SYNCHRONIZATION_STATUS: NcSynchronizationStatus [read_only]
+                        "External synchronization status",
+                externalSynchronizationStatusMessage =
+                    EXTERNAL_SYNCHRONIZATION_STATUS_MESSAGE: NcString [read_only nullable]
+                        "Message for the external synchronization status",
+                externalSynchronizationStatusTransitionCounter =
+                    EXTERNAL_SYNCHRONIZATION_STATUS_TRANSITION_COUNTER: NcUint64 [read_only]
+                        "Number of transitions to a less healthy external synchronization status",
+                synchronizationSourceId = SYNCHRONIZATION_SOURCE_ID: NcString [read_only nullable]
+                    "ID of the synchronization source. It is null if there is none, and \
+                     \"internal\" if external synchronization is not used",
+                streamStatus = STREAM_STATUS: NcStreamStatus [read_only] "Stream status",
+                streamStatusMessage = STREAM_STATUS_MESSAGE: NcString [read_only nullable]
+                    "Message for the stream status",
+                streamStatusTransitionCounter =
+                    STREAM_STATUS_TRANSITION_COUNTER: NcUint64 [read_only]
+                        "Number of transitions to a less healthy stream status",
+                autoResetCountersAndMessages = AUTO_RESET_COUNTERS_AND_MESSAGES: NcBoolean
+                    "Whether an activation resets all counters and status messages. Initially true",
+            }
+            methods {
+                GetLostPacketCounters -> NcMethodResultCounters
+                    "Gets the counters of packets that never arrived. Empty if the device can't \
+                     detect them" {}
+                GetLatePacketCounters -> NcMethodResultCounters
+                    "Gets the counters of packets that arrived too late. Empty if the device \
+                     can't detect them" {}
+                ResetCountersAndMessages -> NcMethodResult
+                    "Resets all counters and status messages" {}
+            }
+            events {}
         }
     }
 }

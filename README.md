@@ -65,6 +65,9 @@ evaluated in a type-safe way, see the documentation of the `is_12` module. BCP-0
 add the classes for monitoring receivers and senders. IS-14 provides access to the same objects via
 HTTP, including backup and restoration.
 
+The descriptors of all standard classes and datatypes, which have to be provided by the class
+manager of a device, are included as well, see the documentation of the `ms_05_02` module.
+
 Types shared between specifications are in the `common` module, which is always available.
 
 ## Example

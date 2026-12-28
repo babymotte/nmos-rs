@@ -61,6 +61,10 @@
 //! # Ok::<(), serde_json::Error>(())
 //! ```
 //!
+//! If the device has a bulk properties manager, its class manager has to include the descriptors
+//! returned by [`class_descriptors`](v1_0::class_descriptors) and
+//! [`datatype_descriptors`](v1_0::datatype_descriptors).
+//!
 //! # Leniency
 //!
 //! All attributes of datatypes must be present, even if they are nullable. This also applies to the

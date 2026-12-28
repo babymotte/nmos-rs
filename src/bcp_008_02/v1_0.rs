@@ -6,8 +6,11 @@ pub use crate::bcp_008::{
     NcLinkStatus, NcOverallStatus, NcSynchronizationStatus,
 };
 
-use crate::bcp_008::{find_resource, status};
-use crate::ms_05_02::v1_0::{NcTouchpoint, NcTouchpointResourceNmosType, NcUuid};
+use crate::bcp_008::{self, find_resource, status};
+use crate::ms_05_02::v1_0::{
+    NcClassDescriptor, NcDatatypeDescriptor, NcTouchpoint, NcTouchpointResourceNmosType, NcUuid,
+    model,
+};
 
 status! {
     /// Status of the transmission of the stream.
@@ -70,6 +73,42 @@ impl SenderStatuses {
     }
 }
 
+/// The standard descriptors of `NcStatusMonitor` and `NcSenderMonitor`, see
+/// [`ms_05_02`](crate::ms_05_02::v1_0::class_descriptors).
+///
+/// The former is also used by BCP-008-01. Devices which support both specifications have to remove the
+/// duplicate.
+pub fn class_descriptors() -> Vec<NcClassDescriptor> {
+    vec![
+        classes::nc_status_monitor::descriptor(),
+        classes::nc_sender_monitor::descriptor(),
+    ]
+}
+
+/// The standard descriptors of the datatypes used by the classes, except for those of MS-05-02, see
+/// [`ms_05_02`](crate::ms_05_02::v1_0::datatype_descriptors).
+///
+/// Some of them are also used by BCP-008-01. Devices which support both specifications have to remove the
+/// duplicates.
+pub fn datatype_descriptors() -> Vec<NcDatatypeDescriptor> {
+    let mut datatypes = bcp_008::datatype_descriptors();
+    datatypes.extend([
+        model::enum_type!(NcEssenceStatus "Status of the validity of the transmitted essence" {
+            Inactive = 0 "The sender is inactive. This is a neutral status",
+            Healthy = 1 "The essence is valid",
+            PartiallyHealthy = 2 "The essence is suitable for transmission, but there are errors",
+            Unhealthy = 3 "There is no essence, or it is not suitable for transmission",
+        }),
+        model::enum_type!(NcTransmissionStatus "Status of the transmission of the stream" {
+            Inactive = 0 "The sender is inactive. This is a neutral status",
+            Healthy = 1 "The stream is transmitted without any errors",
+            PartiallyHealthy = 2 "The stream is transmitted, but there are recoverable errors",
+            Unhealthy = 3 "There are unrecoverable errors",
+        }),
+    ]);
+    datatypes
+}
+
 /// The ID of the IS-04 sender being monitored, given the
 /// [touchpoints](crate::ms_05_02::v1_0::classes::nc_object::properties::TOUCHPOINTS) of the
 /// monitor.
@@ -80,7 +119,7 @@ pub fn sender_id(touchpoints: &[NcTouchpoint]) -> Option<NcUuid> {
     find_resource(touchpoints, NcTouchpointResourceNmosType::Sender)
 }
 
-/// The classes: identifiers, and the arguments of their methods.
+/// The classes: identifiers, descriptors, and the arguments of their methods.
 ///
 /// There is a module for each class. It doesn't contain the elements inherited from the parent
 /// class.
@@ -95,6 +134,7 @@ pub mod classes {
         use crate::ms_05_02::v1_0::{
             Method, NcClassId, NcMethodId, NcPropertyId,
             classes::{methods, properties},
+            model,
         };
         use serde::{Deserialize, Serialize};
 
@@ -139,6 +179,53 @@ pub mod classes {
             GetTransmissionErrorCounters = 4 m 1 {} -> Vec<NcCounter>,
             /// Resets all counters and status messages.
             ResetCountersAndMessages = 4 m 2 {} -> (),
+        }
+
+        model::descriptor! {
+            NcSenderMonitor "Monitors a sender"
+            properties {
+                linkStatus = LINK_STATUS: NcLinkStatus [read_only] "Link status",
+                linkStatusMessage = LINK_STATUS_MESSAGE: NcString [read_only nullable]
+                    "Message for the link status",
+                linkStatusTransitionCounter = LINK_STATUS_TRANSITION_COUNTER: NcUint64 [read_only]
+                    "Number of transitions to a less healthy link status",
+                transmissionStatus = TRANSMISSION_STATUS: NcTransmissionStatus [read_only]
+                    "Transmission status",
+                transmissionStatusMessage =
+                    TRANSMISSION_STATUS_MESSAGE: NcString [read_only nullable]
+                        "Message for the transmission status",
+                transmissionStatusTransitionCounter =
+                    TRANSMISSION_STATUS_TRANSITION_COUNTER: NcUint64 [read_only]
+                        "Number of transitions to a less healthy transmission status",
+                externalSynchronizationStatus =
+                    EXTERNAL_SYNCHRONIZATION_STATUS: NcSynchronizationStatus [read_only]
+                        "External synchronization status",
+                externalSynchronizationStatusMessage =
+                    EXTERNAL_SYNCHRONIZATION_STATUS_MESSAGE: NcString [read_only nullable]
+                        "Message for the external synchronization status",
+                externalSynchronizationStatusTransitionCounter =
+                    EXTERNAL_SYNCHRONIZATION_STATUS_TRANSITION_COUNTER: NcUint64 [read_only]
+                        "Number of transitions to a less healthy external synchronization status",
+                synchronizationSourceId = SYNCHRONIZATION_SOURCE_ID: NcString [read_only nullable]
+                    "ID of the synchronization source. It is null if there is none, and \
+                     \"internal\" if external synchronization is not used",
+                essenceStatus = ESSENCE_STATUS: NcEssenceStatus [read_only] "Essence status",
+                essenceStatusMessage = ESSENCE_STATUS_MESSAGE: NcString [read_only nullable]
+                    "Message for the essence status",
+                essenceStatusTransitionCounter =
+                    ESSENCE_STATUS_TRANSITION_COUNTER: NcUint64 [read_only]
+                        "Number of transitions to a less healthy essence status",
+                autoResetCountersAndMessages = AUTO_RESET_COUNTERS_AND_MESSAGES: NcBoolean
+                    "Whether an activation resets all counters and status messages. Initially true",
+            }
+            methods {
+                GetTransmissionErrorCounters -> NcMethodResultCounters
+                    "Gets the counters of transmission errors. Empty if the device can't detect \
+                     them" {}
+                ResetCountersAndMessages -> NcMethodResult
+                    "Resets all counters and status messages" {}
+            }
+            events {}
         }
     }
 }

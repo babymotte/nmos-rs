@@ -432,3 +432,117 @@ fn class_id() {
         assert!(invalid.parse::<NcClassId>().is_err(), "{invalid}");
     }
 }
+
+#[test]
+fn standard_descriptors() {
+    check_class_descriptors(&[], class_descriptors());
+
+    let (primitive, others): (Vec<_>, Vec<_>) = datatype_descriptors()
+        .into_iter()
+        .partition(|datatype| datatype.details == NcDatatypeDetails::Primitive);
+    check_datatype_descriptors(&[], others);
+
+    // there are no models of these
+    let names: Vec<_> = primitive.iter().map(|d| d.name.as_str()).collect();
+    assert_eq!(
+        names,
+        [
+            "NcBoolean",
+            "NcInt16",
+            "NcInt32",
+            "NcInt64",
+            "NcUint16",
+            "NcUint32",
+            "NcUint64",
+            "NcFloat32",
+            "NcFloat64",
+            "NcString",
+        ]
+    );
+    assert_eq!(
+        serde_json::to_value(&primitive[0]).unwrap(),
+        json!({ "description": "Boolean", "name": "NcBoolean", "type": 0, "constraints": null })
+    );
+
+    check_references(vec![], vec![]);
+}
+
+#[test]
+fn parent_classes() {
+    let parent = |id: &[i32]| NcClassId::from(id.to_vec()).parent();
+    assert_eq!(parent(&[]), None);
+    assert_eq!(parent(&[1]), None);
+    assert_eq!(parent(&[1, 3, 2]), Some(NcClassId::from_static(&[1, 3])));
+    assert_eq!(parent(&[1, 2, 0, 1]), Some(NcClassId::from_static(&[1, 2])));
+    assert_eq!(
+        parent(&[1, 2, -7, 1, 4]),
+        Some(NcClassId::from_static(&[1, 2, -7, 1]))
+    );
+    assert_eq!(parent(&[0, 1]), None);
+}
+
+#[test]
+fn inherited_class_elements() {
+    let classes = class_descriptors();
+    let own = nc_block::descriptor();
+    let parent = nc_object::descriptor();
+    let block = own.with_inherited(&classes).unwrap();
+    assert_eq!(block.class_id, own.class_id);
+    assert_eq!(block.name, own.name);
+    assert_eq!(
+        block.properties,
+        [own.properties, parent.properties].concat()
+    );
+    assert_eq!(block.methods, [own.methods, parent.methods].concat());
+    assert_eq!(block.events, parent.events);
+
+    // several levels
+    let manager = nc_class_manager::descriptor();
+    let ids: Vec<_> = manager.with_inherited(&classes).unwrap().properties;
+    assert_eq!(ids.len(), 2 + 8);
+
+    // there is nothing to be inherited
+    let object = nc_object::descriptor();
+    assert_eq!(object.with_inherited(&[]), Some(object.clone()));
+
+    // an ancestor is missing
+    assert_eq!(manager.with_inherited(&[nc_manager::descriptor()]), None);
+    assert_eq!(manager.with_inherited(&[nc_object::descriptor()]), None);
+}
+
+#[test]
+fn inherited_fields() {
+    let datatypes = datatype_descriptors();
+    let find = |name: &str| datatypes.iter().find(|d| d.name == name).unwrap().clone();
+    let names = |datatype: &NcDatatypeDescriptor| match &datatype.details {
+        NcDatatypeDetails::Struct { fields, .. } => {
+            fields.iter().map(|f| f.name.clone()).collect::<Vec<_>>()
+        }
+        _ => panic!("not a struct"),
+    };
+
+    let inherited = find("NcDatatypeDescriptorEnum").with_inherited(&datatypes);
+    assert_eq!(
+        names(&inherited.unwrap()),
+        ["items", "name", "type", "constraints", "description"]
+    );
+
+    // these don't inherit anything
+    for name in ["NcBoolean", "NcRolePath", "NcProduct", "NcMethodStatus"] {
+        assert_eq!(find(name).with_inherited(&[]), Some(find(name)));
+    }
+
+    let derived = |name: &str, parent: &str| -> NcDatatypeDescriptor {
+        serde_json::from_value(json!({
+            "description": null, "name": name, "type": 2, "constraints": null,
+            "fields": [], "parentType": parent,
+        }))
+        .unwrap()
+    };
+    // unknown, not a struct, cyclic
+    assert_eq!(derived("A", "B").with_inherited(&datatypes), None);
+    assert_eq!(derived("A", "NcString").with_inherited(&datatypes), None);
+    let cyclic = [derived("A", "B"), derived("B", "C"), derived("C", "B")];
+    assert_eq!(cyclic[0].with_inherited(&cyclic), None);
+    assert_eq!(derived("A", "A").with_inherited(&[derived("A", "A")]), None);
+}

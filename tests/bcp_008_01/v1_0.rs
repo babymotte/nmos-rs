@@ -207,3 +207,40 @@ fn monitored_receiver() {
     assert_eq!(receiver_id(&touchpoints), Some(id));
     assert_eq!(receiver_id(&touchpoints[..2]), None);
 }
+
+#[test]
+fn standard_descriptors() {
+    check_class_descriptors(&["1.2.2", "1.2.2.1"], class_descriptors());
+    check_datatype_descriptors(
+        &[
+            "NcCounter",
+            "NcLinkStatus",
+            "NcMethodResultCounters",
+            "NcOverallStatus",
+            "NcSynchronizationStatus",
+            "NcConnectionStatus",
+            "NcStreamStatus",
+        ],
+        datatype_descriptors(),
+    );
+    check_references(class_descriptors(), datatype_descriptors());
+}
+
+#[cfg(feature = "bcp-008-02")]
+#[test]
+fn combination_with_bcp_008_02() {
+    use nmos_rs::bcp_008_02::v1_0 as bcp_008_02;
+
+    let mut classes = class_descriptors();
+    classes.extend(bcp_008_02::class_descriptors());
+    classes.sort_by(|a, b| a.class_id.cmp(&b.class_id));
+    classes.dedup();
+    let mut datatypes = datatype_descriptors();
+    datatypes.extend(bcp_008_02::datatype_descriptors());
+    datatypes.sort_by(|a, b| a.name.cmp(&b.name));
+    datatypes.dedup();
+
+    check_class_descriptors(&[], classes.clone());
+    check_datatype_descriptors(&[], datatypes.clone());
+    check_references(classes, datatypes);
+}

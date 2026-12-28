@@ -4,16 +4,20 @@
 mod check;
 pub mod classes;
 mod constraints;
+mod datatypes;
 mod descriptor;
 mod device;
 mod event;
 mod id;
 mod method;
+pub(crate) mod model;
 mod touchpoint;
 
 #[cfg(feature = "constraint-check")]
 pub use check::{ConstraintError, Violation};
+pub use classes::class_descriptors;
 pub use constraints::*;
+pub use datatypes::*;
 pub use descriptor::*;
 pub use device::*;
 pub use event::*;

@@ -7,7 +7,7 @@ pub use datatypes::*;
 pub use path::*;
 
 use crate::common::{ApiVersion, Extensions};
-use crate::ms_05_02::v1_0::Method;
+use crate::ms_05_02::v1_0::{Method, NcClassDescriptor};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -145,7 +145,13 @@ pub struct BulkPropertiesArguments {
     pub extensions: Extensions,
 }
 
-/// The classes: identifiers, and the arguments of their methods.
+/// The standard descriptor of `NcBulkPropertiesManager`, see
+/// [`ms_05_02`](crate::ms_05_02::v1_0::class_descriptors).
+pub fn class_descriptors() -> Vec<NcClassDescriptor> {
+    vec![classes::nc_bulk_properties_manager::descriptor()]
+}
+
+/// The classes: identifiers, descriptors, and the arguments of their methods.
 pub mod classes {
     /// `NcBulkPropertiesManager`: provides the functionality of the endpoint `bulkProperties` via
     /// MS-05-02 methods. It is derived from
@@ -154,7 +160,9 @@ pub mod classes {
         use super::super::{
             NcBulkPropertiesHolder, NcObjectPropertiesSetValidation, NcRestoreMode,
         };
-        use crate::ms_05_02::v1_0::{Method, NcClassId, NcMethodId, NcRolePath, classes::methods};
+        use crate::ms_05_02::v1_0::{
+            Method, NcClassId, NcMethodId, NcRolePath, classes::methods, model,
+        };
         use serde::{Deserialize, Serialize};
 
         /// ID of the class.
@@ -196,6 +204,39 @@ pub mod classes {
                 /// Whether to permit structural changes
                 restore_mode: NcRestoreMode,
             } -> Vec<NcObjectPropertiesSetValidation>,
+        }
+
+        model::descriptor! {
+            NcBulkPropertiesManager(ROLE) "Provides backup and restoration of properties"
+            properties {}
+            methods {
+                GetPropertiesByPath -> NcMethodResultBulkPropertiesHolder
+                    "Gets the properties of one or more objects" {
+                    path: NcRolePath "The object",
+                    recurse: NcBoolean "Whether to include nested objects",
+                    includeDescriptors: NcBoolean
+                        "Whether to include the descriptors of properties, and the class manager \
+                         if it is one of the requested objects",
+                }
+                ValidateSetPropertiesByPath -> NcMethodResultObjectPropertiesSetValidation
+                    "Tells what would happen if the data set was restored, without changing \
+                     anything" {
+                    dataSet: NcBulkPropertiesHolder
+                        "The data set. It may contain objects other than the requested ones",
+                    path: NcRolePath "The object",
+                    recurse: NcBoolean "Whether to include nested objects",
+                    restoreMode: NcRestoreMode "Whether to permit structural changes",
+                }
+                SetPropertiesByPath -> NcMethodResultObjectPropertiesSetValidation
+                    "Restores the properties of one or more objects" {
+                    dataSet: NcBulkPropertiesHolder
+                        "The data set. It may contain objects other than the requested ones",
+                    path: NcRolePath "The object",
+                    recurse: NcBoolean "Whether to include nested objects",
+                    restoreMode: NcRestoreMode "Whether to permit structural changes",
+                }
+            }
+            events {}
         }
     }
 }

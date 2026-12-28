@@ -38,6 +38,10 @@
 //! # Ok::<(), serde_json::Error>(())
 //! ```
 //!
+//! The descriptors to be provided by the class manager of the device are returned by
+//! [`class_descriptors`](v1_0::class_descriptors) and
+//! [`datatype_descriptors`](v1_0::datatype_descriptors).
+//!
 //! Types which are also used by BCP-008-01 are the same in both modules.
 //!
 //! The rules regarding the time at which a change of a status is reported are up to the device, see

@@ -1,11 +1,11 @@
-//! The standard classes: identifiers, and the arguments of their methods.
+//! The standard classes: identifiers, descriptors, and the arguments of their methods.
 //!
 //! There is a module for each class. It doesn't contain the elements inherited from the parent
 //! class.
 
 use super::{
     Method, NcBlockMemberDescriptor, NcClassDescriptor, NcClassId, NcDatatypeDescriptor, NcEventId,
-    NcId, NcMethodId, NcName, NcPropertyId, NcRolePath,
+    NcId, NcMethodId, NcName, NcPropertyId, NcRolePath, model,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -57,6 +57,23 @@ macro_rules! methods {
 
 #[cfg(any(feature = "bcp-008-01", feature = "bcp-008-02", feature = "is-14"))]
 pub(crate) use methods;
+
+/// The standard descriptors of all classes defined by MS-05-02.
+///
+/// They don't contain inherited elements, see
+/// [`with_inherited`](NcClassDescriptor::with_inherited). To be used for
+/// [`CONTROL_CLASSES`](nc_class_manager::properties::CONTROL_CLASSES), together with those of other
+/// specifications and of the device itself.
+pub fn class_descriptors() -> Vec<NcClassDescriptor> {
+    vec![
+        nc_object::descriptor(),
+        nc_block::descriptor(),
+        nc_worker::descriptor(),
+        nc_manager::descriptor(),
+        nc_device_manager::descriptor(),
+        nc_class_manager::descriptor(),
+    ]
+}
 
 /// `NcObject`: the base class of all classes.
 pub mod nc_object {
@@ -146,6 +163,59 @@ pub mod nc_object {
             id: NcPropertyId,
         } -> Option<u32>,
     }
+
+    model::descriptor! {
+        NcObject "The base class of all classes"
+        properties {
+            classId = CLASS_ID: NcClassId [read_only] "Class ID",
+            oid = OID: NcOid [read_only] "Object ID",
+            constantOid = CONSTANT_OID: NcBoolean [read_only]
+                "Whether the object ID remains the same across restarts of the device",
+            owner = OWNER: NcOid [read_only nullable]
+                "Object ID of the containing block, null for the root block",
+            role = ROLE: NcString [read_only] "Role of the object in the containing block",
+            userLabel = USER_LABEL: NcString [nullable] "User defined label",
+            touchpoints = TOUCHPOINTS: NcTouchpoint [read_only nullable sequence]
+                "Touchpoints to other contexts",
+            runtimePropertyConstraints =
+                RUNTIME_PROPERTY_CONSTRAINTS: NcPropertyConstraints [read_only nullable sequence]
+                    "Runtime constraints of properties",
+        }
+        methods {
+            Get -> NcMethodResultPropertyValue "Gets the value of a property" {
+                id: NcPropertyId "The property",
+            }
+            Set -> NcMethodResult "Sets the value of a property" {
+                id: NcPropertyId "The property",
+                value: Any [nullable] "The value, may be null",
+            }
+            GetSequenceItem -> NcMethodResultPropertyValue "Gets an item of a sequence" {
+                id: NcPropertyId "The property",
+                index: NcId "Index of the item",
+            }
+            SetSequenceItem -> NcMethodResult "Sets an item of a sequence" {
+                id: NcPropertyId "The property",
+                index: NcId "Index of the item",
+                value: Any [nullable] "The value, may be null",
+            }
+            AddSequenceItem -> NcMethodResultId
+                "Adds an item to a sequence. Returns the index of the item" {
+                id: NcPropertyId "The property",
+                value: Any [nullable] "The value, may be null",
+            }
+            RemoveSequenceItem -> NcMethodResult "Removes an item from a sequence" {
+                id: NcPropertyId "The property",
+                index: NcId "Index of the item",
+            }
+            GetSequenceLength -> NcMethodResultLength
+                "Gets the length of a sequence. Returns null if the sequence is null" {
+                id: NcPropertyId "The property",
+            }
+        }
+        events {
+            PropertyChanged = PROPERTY_CHANGED: NcPropertyChangedEventData "A property has changed",
+        }
+    }
 }
 
 /// `NcBlock`: a container for other objects.
@@ -201,6 +271,39 @@ pub mod nc_block {
             recurse: bool,
         } -> Vec<NcBlockMemberDescriptor>,
     }
+
+    model::descriptor! {
+        NcBlock "A container for other objects"
+        properties {
+            enabled = ENABLED: NcBoolean [read_only] "Whether the block is functional",
+            members = MEMBERS: NcBlockMemberDescriptor [read_only sequence] "Members of the block",
+        }
+        methods {
+            GetMemberDescriptors -> NcMethodResultBlockMemberDescriptors
+                "Gets the members of the block" {
+                recurse: NcBoolean "Whether to include the members of nested blocks",
+            }
+            FindMembersByPath -> NcMethodResultBlockMemberDescriptors
+                "Finds members by their path" {
+                path: NcRolePath
+                    "Path relative to the block, i.e. without the role of the block itself",
+            }
+            FindMembersByRole -> NcMethodResultBlockMemberDescriptors
+                "Finds members by their role" {
+                role: NcString "Role or part of it",
+                caseSensitive: NcBoolean "Whether the comparison is case sensitive",
+                matchWholeString: NcBoolean "Whether the whole role has to match",
+                recurse: NcBoolean "Whether to search nested blocks",
+            }
+            FindMembersByClassId -> NcMethodResultBlockMemberDescriptors
+                "Finds members by their class" {
+                classId: NcClassId "Class",
+                includeDerived: NcBoolean "Whether to include members of derived classes",
+                recurse: NcBoolean "Whether to search nested blocks",
+            }
+        }
+        events {}
+    }
 }
 
 /// `NcWorker`: the base class of all workers.
@@ -214,6 +317,15 @@ pub mod nc_worker {
         /// Whether the worker is enabled, writable: `bool`
         ENABLED = 2 p 1,
     }
+
+    model::descriptor! {
+        NcWorker "The base class of all workers"
+        properties {
+            enabled = ENABLED: NcBoolean "Whether the worker is enabled",
+        }
+        methods {}
+        events {}
+    }
 }
 
 /// `NcManager`: the base class of all managers, which exist only once per device.
@@ -222,6 +334,13 @@ pub mod nc_manager {
 
     /// ID of the class.
     pub const CLASS_ID: NcClassId = NcClassId::from_static(&[1, 3]);
+
+    model::descriptor! {
+        NcManager "The base class of all managers, which exist only once per device"
+        properties {}
+        methods {}
+        events {}
+    }
 }
 
 /// `NcDeviceManager`: provides information about the device.
@@ -258,6 +377,28 @@ pub mod nc_device_manager {
         /// Arbitrary message from the device to the controller: `Option<String>`
         MESSAGE = 3 p 10,
     }
+
+    model::descriptor! {
+        NcDeviceManager(ROLE) "Provides information about the device"
+        properties {
+            ncVersion = NC_VERSION: NcVersionCode [read_only]
+                "Version of MS-05-02 used by the device",
+            manufacturer = MANUFACTURER: NcManufacturer [read_only] "Manufacturer",
+            product = PRODUCT: NcProduct [read_only] "Product",
+            serialNumber = SERIAL_NUMBER: NcString [read_only] "Serial number",
+            userInventoryCode = USER_INVENTORY_CODE: NcString [nullable]
+                "User defined asset tracking identifier",
+            deviceName = DEVICE_NAME: NcString [nullable] "Name of the device (not of the product)",
+            deviceRole = DEVICE_ROLE: NcString [nullable] "Role of the device in the application",
+            operationalState = OPERATIONAL_STATE: NcDeviceOperationalState [read_only]
+                "Operational state",
+            resetCause = RESET_CAUSE: NcResetCause [read_only] "Reason for the most recent reset",
+            message = MESSAGE: NcString [read_only nullable]
+                "Arbitrary message from the device to the controller",
+        }
+        methods {}
+        events {}
+    }
 }
 
 /// `NcClassManager`: provides descriptors of the classes and datatypes used by the device.
@@ -292,5 +433,26 @@ pub mod nc_class_manager {
             /// Whether to include inherited elements
             include_inherited: bool,
         } -> NcDatatypeDescriptor,
+    }
+
+    model::descriptor! {
+        NcClassManager(ROLE) "Provides descriptors of the classes and datatypes used by the device"
+        properties {
+            controlClasses = CONTROL_CLASSES: NcClassDescriptor [read_only sequence]
+                "All classes, without inherited elements",
+            datatypes = DATATYPES: NcDatatypeDescriptor [read_only sequence]
+                "All datatypes, without inherited elements",
+        }
+        methods {
+            GetControlClass -> NcMethodResultClassDescriptor "Gets the descriptor of a class" {
+                classId: NcClassId "ID of the class",
+                includeInherited: NcBoolean "Whether to include inherited elements",
+            }
+            GetDatatype -> NcMethodResultDatatypeDescriptor "Gets the descriptor of a datatype" {
+                name: NcName "Name of the datatype",
+                includeInherited: NcBoolean "Whether to include inherited elements",
+            }
+        }
+        events {}
     }
 }

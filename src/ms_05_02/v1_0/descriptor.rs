@@ -54,6 +54,40 @@ pub struct NcClassDescriptor {
     pub extensions: Extensions,
 }
 
+impl NcClassDescriptor {
+    /// Adds the elements inherited from all ancestors, as requested by the argument
+    /// `include_inherited` of [`GetControlClass`](super::classes::nc_class_manager::GetControlClass).
+    ///
+    /// Neither this descriptor nor `classes` may contain inherited elements yet. The own elements
+    /// come first, followed by those of the parent class and so on.
+    ///
+    /// Returns `None` if `classes` don't include all ancestors.
+    ///
+    /// ```
+    /// use nmos_rs::ms_05_02::v1_0::{class_descriptors, classes::nc_worker};
+    ///
+    /// let worker = nc_worker::descriptor();
+    /// assert_eq!(worker.properties.len(), 1);
+    ///
+    /// let worker = worker.with_inherited(&class_descriptors()).unwrap();
+    /// assert_eq!(worker.properties.len(), 9);
+    /// assert_eq!(worker.properties[0].name, "enabled");
+    /// assert_eq!(worker.properties[1].name, "classId");
+    /// ```
+    pub fn with_inherited(&self, classes: &[NcClassDescriptor]) -> Option<Self> {
+        let mut class = self.clone();
+        let mut parent_id = self.class_id.parent();
+        while let Some(id) = parent_id {
+            let parent = classes.iter().find(|class| class.class_id == id)?;
+            class.properties.extend_from_slice(&parent.properties);
+            class.methods.extend_from_slice(&parent.methods);
+            class.events.extend_from_slice(&parent.events);
+            parent_id = id.parent();
+        }
+        Some(class)
+    }
+}
+
 /// Describes a property of a class.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -219,6 +253,48 @@ pub struct NcDatatypeDescriptor {
     pub details: NcDatatypeDetails,
     /// Attributes not defined by the specification
     pub extensions: Extensions,
+}
+
+impl NcDatatypeDescriptor {
+    /// Adds the fields inherited from all ancestors if this is a struct, as requested by the
+    /// argument `include_inherited` of
+    /// [`GetDatatype`](super::classes::nc_class_manager::GetDatatype). Other datatypes don't inherit
+    /// anything and are returned as they are.
+    ///
+    /// Neither this descriptor nor `datatypes` may contain inherited fields yet. The own fields
+    /// come first, followed by those of the parent datatype and so on. The name of the parent
+    /// datatype is retained.
+    ///
+    /// Returns `None` if `datatypes` don't include all ancestors, if one of the ancestors isn't a
+    /// struct, or if the datatype is derived from itself.
+    pub fn with_inherited(&self, datatypes: &[NcDatatypeDescriptor]) -> Option<Self> {
+        let mut datatype = self.clone();
+        if let NcDatatypeDetails::Struct {
+            fields,
+            parent_type,
+        } = &mut datatype.details
+        {
+            let mut ancestors = vec![self.name.as_str()];
+            let mut next = parent_type.as_deref();
+            while let Some(name) = next {
+                if ancestors.contains(&name) {
+                    return None;
+                }
+                ancestors.push(name);
+                let parent = datatypes.iter().find(|datatype| datatype.name == name)?;
+                let NcDatatypeDetails::Struct {
+                    fields: inherited,
+                    parent_type,
+                } = &parent.details
+                else {
+                    return None;
+                };
+                fields.extend_from_slice(inherited);
+                next = parent_type.as_deref();
+            }
+        }
+        Some(datatype)
+    }
 }
 
 /// The attributes of an [`NcDatatypeDescriptor`] which depend on its type.

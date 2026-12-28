@@ -299,3 +299,10 @@ fn structs() {
         json!({ "path": ["root"], "status": 400, "notices": [notice], "statusMessage": null }),
     );
 }
+
+#[test]
+fn standard_descriptors() {
+    check_class_descriptors(&[], class_descriptors());
+    check_datatype_descriptors(&[], datatype_descriptors());
+    check_references(class_descriptors(), datatype_descriptors());
+}

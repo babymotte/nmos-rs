@@ -2,8 +2,9 @@
 //!
 //! The control framework describes devices as a tree of objects. Objects are instances of classes,
 //! which define properties, methods and events. This module contains the datatypes of the
-//! framework, and the identifiers and methods of its standard [classes](v1_0::classes). The
-//! messages for accessing objects via WebSocket are in the `is_12` module.
+//! framework, and the identifiers, methods and descriptors of its standard
+//! [classes](v1_0::classes). The messages for accessing objects via WebSocket are in the `is_12`
+//! module.
 //!
 //! Types have the same names as in the specification:
 //!
@@ -25,6 +26,64 @@
 //! assert_eq!(nc_device_manager::properties::SERIAL_NUMBER.to_string(), "3p4");
 //! # Ok::<(), serde_json::Error>(())
 //! ```
+//!
+//! # Descriptors
+//!
+//! The class manager of a device has to provide descriptors of all classes and datatypes. The
+//! standard ones are available as functions, so devices only have to describe their own:
+//!
+//! ```
+//! use nmos_rs::ms_05_02::v1_0::{
+//!     NcClassDescriptor, class_descriptors, classes::nc_object, datatype_descriptors,
+//! };
+//!
+//! // a class with a single property
+//! let gain: NcClassDescriptor = serde_json::from_str(r#"{
+//!     "description": "Changes the volume",
+//!     "classId": [1, 2, 0, 1],
+//!     "name": "GainControl",
+//!     "fixedRole": null,
+//!     "properties": [{
+//!         "description": "Gain in dB",
+//!         "id": { "level": 3, "index": 1 },
+//!         "name": "gain",
+//!         "typeName": "NcFloat32",
+//!         "isReadOnly": false,
+//!         "isNullable": false,
+//!         "isSequence": false,
+//!         "isDeprecated": false,
+//!         "constraints": null
+//!     }],
+//!     "methods": [],
+//!     "events": []
+//! }"#)?;
+//!
+//! // the properties of the class manager
+//! let mut control_classes = class_descriptors();
+//! control_classes.push(gain);
+//! let datatypes = datatype_descriptors();
+//! # assert!(datatypes.iter().any(|datatype| datatype.name == "NcFloat32"));
+//!
+//! // the result of `GetControlClass` with `includeInherited`
+//! let class = control_classes.last().unwrap().with_inherited(&control_classes).unwrap();
+//! let names: Vec<_> = class.properties.iter().map(|property| property.name.as_str()).collect();
+//! assert_eq!(names[..3], ["gain", "enabled", "classId"]);
+//! assert_eq!(class.events[0].id, nc_object::events::PROPERTY_CHANGED);
+//! # Ok::<(), serde_json::Error>(())
+//! ```
+//!
+//! BCP-008-01, BCP-008-02 and IS-14 define further classes and datatypes. Their modules have
+//! functions of the same names, which don't include the descriptors of this module. Those of the two
+//! BCP-008 modules overlap. If a device uses both, duplicates can be removed by sorting:
+//! `control_classes.sort_by(|a, b| a.class_id.cmp(&b.class_id))` and `control_classes.dedup()`,
+//! likewise for datatypes with their `name`.
+//!
+//! The descriptors correspond to the models published by AMWA, except for the descriptions, which
+//! are not normative. The primitive datatypes don't have any models. Properties are described as
+//! they are defined by the specification. If a device imposes further constraints on a property of a
+//! standard class, it should use
+//! [runtime constraints](v1_0::classes::nc_object::properties::RUNTIME_PROPERTY_CONSTRAINTS) rather
+//! than changing the descriptor.
 //!
 //! # Differences from the specification
 //!

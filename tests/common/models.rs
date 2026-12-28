@@ -153,3 +153,96 @@ pub fn check_enum<
     rejects::<T>(json!(65536));
     rejects::<T>(json!("0"));
 }
+
+/// Removes all descriptions, which are not normative, and makes sure that there are any.
+fn remove_descriptions(value: &mut Value) {
+    match value {
+        Value::Object(object) => {
+            if let Some(description) = object.remove("description") {
+                assert!(!description.as_str().unwrap().is_empty());
+            }
+            object.values_mut().for_each(remove_descriptions);
+        }
+        Value::Array(items) => items.iter_mut().for_each(remove_descriptions),
+        _ => {}
+    }
+}
+
+/// Compares descriptors with the models of the given names, apart from the descriptions.
+#[track_caller]
+fn check_descriptors<T: Serialize + DeserializeOwned + PartialEq + Debug>(
+    kind: &str,
+    names: &[&str],
+    descriptors: Vec<(String, T)>,
+) {
+    let mut models = models(kind);
+    models.retain(|name, _| names.is_empty() || names.contains(&name.as_str()));
+    assert!(names.is_empty() || names.len() == models.len());
+    assert_eq!(descriptors.len(), models.len());
+    for (name, descriptor) in descriptors {
+        let mut actual = serde_json::to_value(&descriptor).unwrap();
+        round_trip_unchecked::<T>(actual.clone());
+        let mut expected = models.remove(&name).unwrap();
+        remove_descriptions(&mut actual);
+        remove_descriptions(&mut expected);
+        assert_eq!(actual, expected, "{name}");
+    }
+}
+
+/// Compares class descriptors with the models of the given IDs, or with all if there are none.
+#[track_caller]
+pub fn check_class_descriptors(ids: &[&str], classes: Vec<NcClassDescriptor>) {
+    let classes = classes.into_iter().map(|c| (c.class_id.to_string(), c));
+    check_descriptors("classes", ids, classes.collect());
+}
+
+/// Compares datatype descriptors with the models of the given names, or with all if there are none.
+#[track_caller]
+pub fn check_datatype_descriptors(names: &[&str], datatypes: Vec<NcDatatypeDescriptor>) {
+    let datatypes = datatypes.into_iter().map(|d| (d.name.clone(), d));
+    check_descriptors("datatypes", names, datatypes.collect());
+}
+
+/// Checks that all classes and datatypes being referred to are included, along with the standard
+/// ones, and that there are no duplicates.
+#[track_caller]
+pub fn check_references(
+    mut classes: Vec<NcClassDescriptor>,
+    mut datatypes: Vec<NcDatatypeDescriptor>,
+) {
+    classes.extend(class_descriptors());
+    datatypes.extend(datatype_descriptors());
+    let names: BTreeSet<_> = datatypes.iter().map(|d| d.name.as_str()).collect();
+    assert_eq!(names.len(), datatypes.len());
+    let ids: BTreeSet<_> = classes.iter().map(|c| &c.class_id).collect();
+    assert_eq!(ids.len(), classes.len());
+
+    let mut used = BTreeSet::new();
+    for class in &classes {
+        class.with_inherited(&classes).unwrap();
+        used.extend(class.properties.iter().flat_map(|p| p.type_name.as_deref()));
+        for method in &class.methods {
+            used.insert(&method.result_datatype);
+            used.extend(
+                method
+                    .parameters
+                    .iter()
+                    .flat_map(|p| p.type_name.as_deref()),
+            );
+        }
+        used.extend(class.events.iter().map(|e| e.event_datatype.as_str()));
+    }
+    for datatype in &datatypes {
+        datatype.with_inherited(&datatypes).unwrap();
+        match &datatype.details {
+            NcDatatypeDetails::Typedef { parent_type, .. } => {
+                used.insert(parent_type);
+            }
+            NcDatatypeDetails::Struct { fields, .. } => {
+                used.extend(fields.iter().flat_map(|f| f.type_name.as_deref()));
+            }
+            _ => {}
+        }
+    }
+    assert_eq!(used.difference(&names).count(), 0);
+}

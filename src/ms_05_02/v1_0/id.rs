@@ -99,6 +99,14 @@ impl NcClassId {
         self.0.starts_with(&ancestor.0)
     }
 
+    /// The class this one is directly derived from, `None` if there isn't any. Authority keys are
+    /// skipped, e.g. the parent of `1.2.0.1` is `1.2`.
+    pub fn parent(&self) -> Option<Self> {
+        let (_, ancestors) = self.0.split_last()?;
+        let length = ancestors.iter().rposition(|field| *field > 0)? + 1;
+        Some(Self::from(ancestors[..length].to_vec()))
+    }
+
     /// Whether this is a non-standard class, i.e. whether there is an authority key.
     pub fn is_non_standard(&self) -> bool {
         self.0.iter().any(|field| *field <= 0)

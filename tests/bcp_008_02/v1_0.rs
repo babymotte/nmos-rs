@@ -203,3 +203,21 @@ fn monitored_sender() {
     assert_eq!(sender_id(&touchpoints), Some(id));
     assert_eq!(sender_id(&touchpoints[..2]), None);
 }
+
+#[test]
+fn standard_descriptors() {
+    check_class_descriptors(&["1.2.2", "1.2.2.2"], class_descriptors());
+    check_datatype_descriptors(
+        &[
+            "NcCounter",
+            "NcLinkStatus",
+            "NcMethodResultCounters",
+            "NcOverallStatus",
+            "NcSynchronizationStatus",
+            "NcEssenceStatus",
+            "NcTransmissionStatus",
+        ],
+        datatype_descriptors(),
+    );
+    check_references(class_descriptors(), datatype_descriptors());
+}
