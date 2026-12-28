@@ -1,0 +1,21 @@
+{
+  "messageType": 2,
+  "notifications": [
+    {
+      "oid": 98119,
+      "eventId": {
+        "level": 1,
+        "index": 1
+      },
+      "eventData": {
+        "propertyId": {
+          "level": 1,
+          "index": 6
+        },
+        "changeType": 0,
+        "value": "Input 1",
+        "sequenceItemIndex": null
+      }
+    }
+  ]
+}

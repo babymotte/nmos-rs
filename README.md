@@ -16,9 +16,11 @@ Each specification has its own cargo feature and module, with a submodule for ea
 | [IS-05 Device Connection Management](https://specs.amwa.tv/is-05/)               | `is-05` (default)      | `is_05::v1_0`, `is_05::v1_1`, `is_05::v1_2`                |
 | [IS-08 Audio Channel Mapping](https://specs.amwa.tv/is-08/)                      | `is-08` (default)      | `is_08::v1_0`                                              |
 | [IS-09 System Parameters](https://specs.amwa.tv/is-09/)                          | `is-09` (default)      | `is_09::v1_0`                                              |
+| [IS-12 NMOS Control Protocol](https://specs.amwa.tv/is-12/)                      | `is-12` (default)      | `is_12::v1_0`                                              |
 | [BCP-002-01 Natural Grouping](https://specs.amwa.tv/bcp-002-01/)                 | `bcp-002-01` (default) | `bcp_002_01::v1_0`                                         |
 | [BCP-002-02 Asset Distinguishing Information](https://specs.amwa.tv/bcp-002-02/) | `bcp-002-02` (default) | `bcp_002_02::v1_0`                                         |
 | [BCP-004-01 Receiver Capabilities](https://specs.amwa.tv/bcp-004-01/)            | `bcp-004-01` (default) | `bcp_004_01::v1_0`                                         |
+| [MS-05-02 NMOS Control Framework](https://specs.amwa.tv/ms-05-02/)               | `ms-05-02` (default)   | `ms_05_02::v1_0`                                           |
 
 The optional feature `constraint-check` adds methods for checking IS-05 requests against the
 constraints of a sender or receiver:
@@ -50,6 +52,10 @@ IS-08 requests can be checked against the restrictions of the inputs and outputs
 
 With BCP-004-01, `Receiver::check_compatibility` tells whether a receiver accepts the stream of a
 sender, see the documentation of the `bcp_004_01` module.
+
+IS-12 messages access the objects of the control framework, which is why `is-12` enables `ms-05-02`.
+The methods of the standard classes are types, so commands and responses can be created and evaluated
+in a type-safe way, see the documentation of the `is_12` module.
 
 Types shared between specifications are in the `common` module, which is always available.
 
@@ -89,9 +95,10 @@ if let FlowDetails::RawAudio(audio) = &flow.details {
 
 `tests/data` contains the JSON schemas and examples published by AMWA (Apache License 2.0, see the
 `LICENSE` and `NOTICE` files in there), taken from the `v1.x.x` branches of the respective
-repository, or from `main` in case of the NMOS Parameter Registers. The tests verify that the
-examples survive a round trip through the types of this crate, and that the output conforms to the
-schemas.
+repository, or from `main` in case of the NMOS Parameter Registers. The examples of IS-12 are
+extracted from its documentation, and MS-05-02 has models of its classes and datatypes instead of
+schemas and examples. The tests verify that the examples survive a round trip through the types of
+this crate, and that the output conforms to the schemas or models.
 
 ## License
 

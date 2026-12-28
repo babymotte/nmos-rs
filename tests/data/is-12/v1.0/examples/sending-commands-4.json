@@ -1,0 +1,12 @@
+{
+  "messageType": 1,
+  "responses": [
+    {
+      "handle": 2,
+      "result": {
+        "status": 200,
+        "value": [1, 7, 1]
+      }
+    }
+  ]
+}

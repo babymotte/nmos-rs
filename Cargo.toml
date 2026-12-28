@@ -1,6 +1,6 @@
 [package]
 name = "nmos-rs"
-version = "0.1.6"
+version = "0.1.7"
 edition = "2024"
 authors = ["Michael Bachmann <mbachmann@bbmsoft.net>"]
 description = "Rust types for the AMWA NMOS specifications"
@@ -11,7 +11,17 @@ categories = ["api-bindings"]
 
 
 [features]
-default = ["is-04", "is-05", "is-08", "is-09", "bcp-002-01", "bcp-002-02", "bcp-004-01"]
+default = [
+    "is-04",
+    "is-05",
+    "is-08",
+    "is-09",
+    "is-12",
+    "bcp-002-01",
+    "bcp-002-02",
+    "bcp-004-01",
+    "ms-05-02",
+]
 # AMWA IS-04 Discovery & Registration
 is-04 = []
 # AMWA IS-05 Device Connection Management
@@ -20,12 +30,16 @@ is-05 = []
 is-08 = []
 # AMWA IS-09 System Parameters
 is-09 = []
+# AMWA IS-12 NMOS Control Protocol
+is-12 = ["ms-05-02"]
 # AMWA BCP-002-01 Natural Grouping
 bcp-002-01 = []
 # AMWA BCP-002-02 Asset Distinguishing Information
 bcp-002-02 = []
 # AMWA BCP-004-01 Receiver Capabilities
 bcp-004-01 = ["is-04"]
+# AMWA MS-05-02 NMOS Control Framework
+ms-05-02 = []
 # Checking IS-05 requests against the constraints of a sender or receiver
 constraint-check = ["is-05", "dep:regex"]
 
@@ -56,6 +70,10 @@ name = "is_09"
 required-features = ["is-09"]
 
 [[test]]
+name = "is_12"
+required-features = ["is-12"]
+
+[[test]]
 name = "bcp_002_01"
 required-features = ["bcp-002-01"]
 
@@ -66,6 +84,10 @@ required-features = ["bcp-002-02"]
 [[test]]
 name = "bcp_004_01"
 required-features = ["bcp-004-01"]
+
+[[test]]
+name = "ms_05_02"
+required-features = ["ms-05-02"]
 
 [package.metadata.docs.rs]
 all-features = true

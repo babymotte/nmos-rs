@@ -1,0 +1,18 @@
+{
+  "messageType": 0,
+  "commands": [
+    {
+      "handle": 6,
+      "oid": 3,
+      "methodId": {
+        "level": 3,
+        "index": 1
+      },
+      "arguments":
+      {
+        "classId": [1, 2, 3],
+        "includeInherited": true
+      }
+    }
+  ]
+}

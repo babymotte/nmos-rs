@@ -1,0 +1,19 @@
+{
+  "messageType": 0,
+  "commands": [
+    {
+      "handle": 3,
+      "oid": 1,
+      "methodId": {
+        "level": 1,
+        "index": 1
+      },
+      "arguments": {
+        "id": {
+          "level": 2,
+          "index": 2
+        }
+      }
+    }
+  ]
+}

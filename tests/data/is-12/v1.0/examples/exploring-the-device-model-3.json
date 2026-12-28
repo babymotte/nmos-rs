@@ -1,0 +1,19 @@
+{
+  "messageType": 0,
+  "commands": [
+    {
+      "handle": 4,
+      "oid": 1,
+      "methodId": {
+        "level": 2,
+        "index": 2
+      },
+      "arguments": {
+        "path": [
+          "receivers",
+          "monitor-01"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "messageType": 0,
+  "commands": [
+    {
+      "handle": 7,
+      "oid": 3,
+      "methodId": {
+        "level": 3,
+        "index": 2
+      },
+      "arguments": {
+        "name": "NcConnectionStatus",
+        "includeInherited": false
+      }
+    }
+  ]
+}

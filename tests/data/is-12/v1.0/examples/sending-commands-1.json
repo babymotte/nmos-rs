@@ -1,0 +1,20 @@
+{
+  "messageType": 0,
+  "commands": [
+    {
+      "handle": 2,
+      "oid": 7777,
+      "methodId": {
+        "level": 1,
+        "index": 2
+      },
+      "arguments": {
+        "id": {
+          "level": 1,
+          "index": 6
+        },
+        "value": "My new label"
+      }
+    }
+  ]
+}

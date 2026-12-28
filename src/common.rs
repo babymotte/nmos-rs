@@ -118,8 +118,76 @@ macro_rules! open_enum {
         }
     };
 }
-#[cfg(feature = "is-04")]
+#[cfg(any(feature = "is-04", feature = "ms-05-02"))]
 pub(crate) use open_enum;
+
+/// Defines an enum for a 16 bit integer value whose set of permitted values may grow over time.
+/// Values without a dedicated variant are preserved in `Other`.
+#[cfg(feature = "ms-05-02")]
+macro_rules! open_int_enum {
+    (
+        $(#[$meta:meta])*
+        $name:ident { $($(#[$variant_meta:meta])* $variant:ident = $value:literal,)+ }
+    ) => {
+        $(#[$meta])*
+        ///
+        /// This set of values is extensible. Create values from integers using `From`, which picks
+        /// the dedicated variant if there is one, instead of constructing `Other` directly.
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+        #[non_exhaustive]
+        pub enum $name {
+            $(
+                $(#[$variant_meta])*
+                #[doc = concat!("(", $value, ")")]
+                $variant,
+            )+
+            /// Any value without a dedicated variant.
+            Other(u16),
+        }
+
+        impl From<u16> for $name {
+            fn from(value: u16) -> Self {
+                match value {
+                    $($value => Self::$variant,)+
+                    _ => Self::Other(value),
+                }
+            }
+        }
+
+        impl From<$name> for u16 {
+            fn from(value: $name) -> Self {
+                match value {
+                    $($name::$variant => $value,)+
+                    $name::Other(value) => value,
+                }
+            }
+        }
+
+        impl serde::Serialize for $name {
+            fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+                serializer.serialize_u16((*self).into())
+            }
+        }
+
+        impl<'de> serde::Deserialize<'de> for $name {
+            fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+                <u16 as serde::Deserialize>::deserialize(deserializer).map(Into::into)
+            }
+        }
+    };
+}
+#[cfg(feature = "ms-05-02")]
+pub(crate) use open_int_enum;
+
+/// Removes a required attribute from a JSON object and deserializes it.
+#[cfg(feature = "ms-05-02")]
+pub(crate) fn take<T: de::DeserializeOwned, E: de::Error>(
+    object: &mut Extensions,
+    name: &'static str,
+) -> Result<T, E> {
+    let value = object.remove(name).ok_or_else(|| E::missing_field(name))?;
+    serde_json::from_value(value).map_err(|e| E::custom(format_args!("{name}: {e}")))
+}
 
 /// Deserializes a nullable attribute that must be present.
 ///
@@ -141,7 +209,8 @@ where
     feature = "is-05",
     feature = "is-08",
     feature = "is-09",
-    feature = "bcp-004-01"
+    feature = "bcp-004-01",
+    feature = "ms-05-02"
 ))]
 pub(crate) fn present<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
 where

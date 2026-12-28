@@ -1,0 +1,26 @@
+{
+  "messageType": 1,
+  "responses": [
+    {
+      "handle": 4,
+      "result": {
+        "status": 200,
+        "value": [
+          {
+            "role": "monitor-01",
+            "oid": 11,
+            "constantOid": true,
+            "classId": [
+              1,
+              2,
+              3
+            ],
+            "userLabel": "Receiver monitor 01",
+            "owner": 10,
+            "description": "Receiver monitor worker"
+          }
+        ]
+      }
+    }
+  ]
+}
