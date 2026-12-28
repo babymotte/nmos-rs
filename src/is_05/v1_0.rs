@@ -6,13 +6,13 @@
 
 pub use super::shared::{
     ActivationRequest, AutoOr, BASE, BULK, BulkRequestItem, BulkResponseItem, Constraint,
-    Constraints, FecMode, FecType, Receiver, ResourceListEntry, RtpReceiverParams, RtpSenderParams,
-    SINGLE, Sender, SenderPatch, TransportFile, TransportParams,
+    Constraints, FecMode, FecType, Receiver, RtpReceiverParams, RtpSenderParams, SINGLE, Sender,
+    SenderPatch, TransportFile, TransportParams,
 };
 #[cfg(feature = "constraint-check")]
 pub use super::shared::{ConstraintError, Violation};
 #[doc(inline)]
-pub use crate::common::{Activation, ActivationMode, ErrorResponse};
+pub use crate::common::{Activation, ActivationMode, ErrorResponse, ResourceListEntry};
 
 use super::shared::{convert, present};
 use crate::common::ApiVersion;

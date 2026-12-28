@@ -1,6 +1,6 @@
 [package]
 name = "nmos-rs"
-version = "0.1.11"
+version = "0.1.12"
 edition = "2024"
 authors = ["Michael Bachmann <mbachmann@bbmsoft.net>"]
 description = "Rust types for the AMWA NMOS specifications"
@@ -17,6 +17,7 @@ default = [
     "is-08",
     "is-09",
     "is-12",
+    "is-13",
     "is-14",
     "bcp-002-01",
     "bcp-002-02",
@@ -35,6 +36,8 @@ is-08 = []
 is-09 = []
 # AMWA IS-12 NMOS Control Protocol
 is-12 = ["ms-05-02"]
+# AMWA IS-13 Annotation
+is-13 = []
 # AMWA IS-14 Device Configuration
 is-14 = ["ms-05-02"]
 # AMWA BCP-002-01 Natural Grouping
@@ -82,6 +85,10 @@ required-features = ["is-09"]
 [[test]]
 name = "is_12"
 required-features = ["is-12"]
+
+[[test]]
+name = "is_13"
+required-features = ["is-13"]
 
 [[test]]
 name = "is_14"

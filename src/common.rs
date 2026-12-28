@@ -209,6 +209,7 @@ where
     feature = "is-05",
     feature = "is-08",
     feature = "is-09",
+    feature = "is-13",
     feature = "bcp-004-01",
     feature = "ms-05-02"
 ))]
@@ -452,6 +453,32 @@ pub struct ResourceCore {
     /// Freeform tags
     pub tags: Tags,
 }
+
+/// An element of a list of resources, e.g. the response to `GET /single/senders` of IS-05 or
+/// `GET /node/senders` of IS-13.
+///
+/// Represented by the ID of the resource followed by a slash.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ResourceListEntry(pub uuid::Uuid);
+
+impl fmt::Display for ResourceListEntry {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}/", self.0)
+    }
+}
+
+impl FromStr for ResourceListEntry {
+    type Err = ParseError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        s.strip_suffix('/')
+            .and_then(|id| id.parse().ok())
+            .map(Self)
+            .ok_or_else(|| ParseError::new("resource list entry", s))
+    }
+}
+
+serde_as_string!(ResourceListEntry);
 
 /// When to apply changes, e.g. the staged parameters of a sender or receiver.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]

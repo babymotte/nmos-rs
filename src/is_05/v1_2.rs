@@ -8,14 +8,13 @@
 pub use super::shared::{
     ActivationRequest, AutoOr, BASE, BULK, BrokerProtocol, BulkRequestItem, BulkResponseItem,
     Constraint, Constraints, FecMode, FecType, MqttReceiverParams, MqttSenderParams, RECEIVER,
-    Receiver, ReceiverPatch, ResourceListEntry, RtpReceiverParams, RtpSenderParams, SENDER, SINGLE,
-    Sender, SenderPatch, TransportFile, TransportParams, WebSocketReceiverParams,
-    WebSocketSenderParams,
+    Receiver, ReceiverPatch, RtpReceiverParams, RtpSenderParams, SENDER, SINGLE, Sender,
+    SenderPatch, TransportFile, TransportParams, WebSocketReceiverParams, WebSocketSenderParams,
 };
 #[cfg(feature = "constraint-check")]
 pub use super::shared::{ConstraintError, Violation};
 #[doc(inline)]
-pub use crate::common::{Activation, ActivationMode, ErrorResponse, Transport};
+pub use crate::common::{Activation, ActivationMode, ErrorResponse, ResourceListEntry, Transport};
 
 use crate::common::ApiVersion;
 
