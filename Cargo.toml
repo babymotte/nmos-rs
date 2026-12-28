@@ -1,0 +1,9 @@
+[package]
+name = "nmos-rs"
+version = "0.1.0"
+edition = "2024"
+authors = ["Michael Bachmann <mbachmann@bbmsoft.net>"]
+description = "Rust types for the AMWA NMOS specifications"
+repository = "https://github.com/babymotte/worterbuch"
+
+[dependencies]
