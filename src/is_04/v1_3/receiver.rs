@@ -1,5 +1,5 @@
-use super::{Format, MediaType, ResourceCore, Transport};
-use crate::common::{Extensions, required_nullable};
+use super::{Format, MediaType, ReceiverSubscription, ResourceCore, Transport};
+use crate::common::Extensions;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -21,20 +21,6 @@ pub struct Receiver {
     pub format: Format,
     /// Capabilities of the receiver
     pub caps: ReceiverCaps,
-    /// Attributes not defined by the schema
-    #[serde(flatten)]
-    pub extensions: Extensions,
-}
-
-/// How a receiver is currently configured to receive data.
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
-pub struct ReceiverSubscription {
-    /// The sender data is received from. Only set if the receiver is active and receiving from an
-    /// NMOS sender
-    #[serde(deserialize_with = "required_nullable")]
-    pub sender_id: Option<Uuid>,
-    /// Whether the receiver is enabled and configured to receive data
-    pub active: bool,
     /// Attributes not defined by the schema
     #[serde(flatten)]
     pub extensions: Extensions,
