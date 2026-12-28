@@ -22,19 +22,9 @@ pub use params::*;
 pub use receiver::*;
 pub use sender::*;
 
-use serde::{Deserialize, Deserializer, Serialize, de::DeserializeOwned};
+pub(crate) use crate::common::present;
 
-/// Deserializes an optional attribute that must not be `null` unless `T` permits it.
-///
-/// To be used with `default` and `deserialize_with`. By default serde treats `null` like a missing
-/// attribute.
-pub(crate) fn present<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
-where
-    D: Deserializer<'de>,
-    T: Deserialize<'de>,
-{
-    T::deserialize(deserializer).map(Some)
-}
+use serde::{Serialize, de::DeserializeOwned};
 
 /// Converts transport parameters by means of their JSON representation.
 pub(crate) fn convert<P: Serialize, Q: DeserializeOwned>(

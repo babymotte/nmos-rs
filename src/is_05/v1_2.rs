@@ -6,16 +6,16 @@
 //! The response of the `/transporttype` endpoint is a [`Transport`] without any subclassification.
 
 pub use super::shared::{
-    Activation, ActivationMode, ActivationRequest, AutoOr, BASE, BULK, BrokerProtocol,
-    BulkRequestItem, BulkResponseItem, Constraint, Constraints, FecMode, FecType,
-    MqttReceiverParams, MqttSenderParams, RECEIVER, Receiver, ReceiverPatch, ResourceListEntry,
-    RtpReceiverParams, RtpSenderParams, SENDER, SINGLE, Sender, SenderPatch, TransportFile,
-    TransportParams, WebSocketReceiverParams, WebSocketSenderParams,
+    ActivationRequest, AutoOr, BASE, BULK, BrokerProtocol, BulkRequestItem, BulkResponseItem,
+    Constraint, Constraints, FecMode, FecType, MqttReceiverParams, MqttSenderParams, RECEIVER,
+    Receiver, ReceiverPatch, ResourceListEntry, RtpReceiverParams, RtpSenderParams, SENDER, SINGLE,
+    Sender, SenderPatch, TransportFile, TransportParams, WebSocketReceiverParams,
+    WebSocketSenderParams,
 };
 #[cfg(feature = "constraint-check")]
 pub use super::shared::{ConstraintError, Violation};
 #[doc(inline)]
-pub use crate::common::{ErrorResponse, Transport};
+pub use crate::common::{Activation, ActivationMode, ErrorResponse, Transport};
 
 use crate::common::ApiVersion;
 

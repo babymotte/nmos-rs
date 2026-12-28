@@ -14,6 +14,7 @@ Each specification has its own cargo feature and module, with a submodule for ea
 |--------------------------------------------------------------------|-------------------|------------------------------------------------------------|
 | [IS-04 Discovery & Registration](https://specs.amwa.tv/is-04/)     | `is-04` (default) | `is_04::v1_0`, `is_04::v1_1`, `is_04::v1_2`, `is_04::v1_3` |
 | [IS-05 Device Connection Management](https://specs.amwa.tv/is-05/) | `is-05` (default) | `is_05::v1_0`, `is_05::v1_1`, `is_05::v1_2`                |
+| [IS-08 Audio Channel Mapping](https://specs.amwa.tv/is-08/)        | `is-08` (default) | `is_08::v1_0`                                              |
 
 The optional feature `constraint-check` adds methods for checking IS-05 requests against the
 constraints of a sender or receiver:

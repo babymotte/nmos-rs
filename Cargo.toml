@@ -1,21 +1,23 @@
 [package]
 name = "nmos-rs"
-version = "0.1.3"
+version = "0.1.4"
 edition = "2024"
 authors = ["Michael Bachmann <mbachmann@bbmsoft.net>"]
 description = "Rust types for the AMWA NMOS specifications"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/babymotte/nmos-rs"
-keywords = ["amwa", "nmos", "is04", "is05"]
+keywords = ["amwa", "nmos", "is04", "is05", "is08"]
 categories = ["api-bindings"]
 
 
 [features]
-default = ["is-04", "is-05"]
+default = ["is-04", "is-05", "is-08"]
 # AMWA IS-04 Discovery & Registration
 is-04 = []
 # AMWA IS-05 Device Connection Management
 is-05 = []
+# AMWA IS-08 Audio Channel Mapping
+is-08 = []
 # Checking IS-05 requests against the constraints of a sender or receiver
 constraint-check = ["is-05", "dep:regex"]
 
@@ -36,6 +38,10 @@ required-features = ["is-04"]
 [[test]]
 name = "is_05"
 required-features = ["is-05"]
+
+[[test]]
+name = "is_08"
+required-features = ["is-08"]
 
 [package.metadata.docs.rs]
 all-features = true

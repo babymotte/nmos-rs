@@ -5,15 +5,14 @@
 //! with `ext_`, as in later versions. Use [`TransportParams`] if this is an issue.
 
 pub use super::shared::{
-    Activation, ActivationMode, ActivationRequest, AutoOr, BASE, BULK, BulkRequestItem,
-    BulkResponseItem, Constraint, Constraints, FecMode, FecType, Receiver, ResourceListEntry,
-    RtpReceiverParams, RtpSenderParams, SINGLE, Sender, SenderPatch, TransportFile,
-    TransportParams,
+    ActivationRequest, AutoOr, BASE, BULK, BulkRequestItem, BulkResponseItem, Constraint,
+    Constraints, FecMode, FecType, Receiver, ResourceListEntry, RtpReceiverParams, RtpSenderParams,
+    SINGLE, Sender, SenderPatch, TransportFile, TransportParams,
 };
 #[cfg(feature = "constraint-check")]
 pub use super::shared::{ConstraintError, Violation};
 #[doc(inline)]
-pub use crate::common::ErrorResponse;
+pub use crate::common::{Activation, ActivationMode, ErrorResponse};
 
 use super::shared::{convert, present};
 use crate::common::ApiVersion;

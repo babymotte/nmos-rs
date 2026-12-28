@@ -1,5 +1,5 @@
-use super::{Activation, ActivationRequest, TransportParams, convert, present};
-use crate::common::required_nullable;
+use super::{ActivationRequest, TransportParams, convert, present};
+use crate::common::{Activation, required_nullable};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use uuid::Uuid;
 

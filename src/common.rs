@@ -133,6 +133,19 @@ where
     Option::deserialize(deserializer)
 }
 
+/// Deserializes an optional attribute that must not be `null` unless `T` permits it.
+///
+/// To be used with `default` and `deserialize_with`. By default serde treats `null` like a missing
+/// attribute.
+#[cfg(any(feature = "is-05", feature = "is-08"))]
+pub(crate) fn present<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(deserializer).map(Some)
+}
+
 /// Parses a non-empty string of ASCII digits (unlike `from_str`, this rejects a leading `+`).
 fn parse_digits<T: FromStr>(s: &str) -> Option<T> {
     if s.bytes().all(|b| b.is_ascii_digit()) {
@@ -337,6 +350,36 @@ open_enum! {
         /// USB:
         Usb = "urn:x-nmos:transport:usb",
     }
+}
+
+/// When to apply changes, e.g. the staged parameters of a sender or receiver.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum ActivationMode {
+    /// Upon receipt of the request
+    #[serde(rename = "activate_immediate")]
+    Immediate,
+    /// At the requested time
+    #[serde(rename = "activate_scheduled_absolute")]
+    ScheduledAbsolute,
+    /// After the requested time has elapsed since the receipt of the request
+    #[serde(rename = "activate_scheduled_relative")]
+    ScheduledRelative,
+}
+
+/// The state of an activation, e.g. that of the staged parameters of a sender or receiver.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Activation {
+    /// Mode of activation, `None` if no activation is scheduled
+    #[serde(deserialize_with = "required_nullable")]
+    pub mode: Option<ActivationMode>,
+    /// The time which was requested. Point in time or, if the mode is
+    /// [`ActivationMode::ScheduledRelative`], a duration
+    #[serde(deserialize_with = "required_nullable")]
+    pub requested_time: Option<TaiTimestamp>,
+    /// Point in time at which the activation did or will actually occur
+    #[serde(deserialize_with = "required_nullable")]
+    pub activation_time: Option<TaiTimestamp>,
 }
 
 /// The body of all responses with an HTTP status code of 400 and above.

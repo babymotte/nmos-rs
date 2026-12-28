@@ -27,17 +27,23 @@ impl Spec {
         }
     }
 
-    /// The contents of all files in a directory by name without extension.
+    /// The contents of all files in a directory and its subdirectories by name without extension.
     fn files(&self, dir: &str) -> Vec<(String, Value)> {
-        fs::read_dir(self.dir(dir))
-            .unwrap()
-            .map(|entry| {
+        let mut files = Vec::new();
+        let mut dirs = vec![self.dir(dir)];
+        while let Some(dir) = dirs.pop() {
+            for entry in fs::read_dir(dir).unwrap() {
                 let path = entry.unwrap().path();
+                if path.is_dir() {
+                    dirs.push(path);
+                    continue;
+                }
                 let name = path.file_stem().unwrap().to_str().unwrap();
                 let contents = fs::read_to_string(&path).unwrap();
-                (name.to_owned(), serde_json::from_str(&contents).unwrap())
-            })
-            .collect()
+                files.push((name.to_owned(), serde_json::from_str(&contents).unwrap()));
+            }
+        }
+        files
     }
 
     pub fn example_names(&self) -> BTreeSet<String> {
