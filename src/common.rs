@@ -137,13 +137,25 @@ where
 ///
 /// To be used with `default` and `deserialize_with`. By default serde treats `null` like a missing
 /// attribute.
-#[cfg(any(feature = "is-05", feature = "is-08"))]
+#[cfg(any(feature = "is-05", feature = "is-08", feature = "bcp-004-01"))]
 pub(crate) fn present<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
 where
     D: Deserializer<'de>,
     T: Deserialize<'de>,
 {
     T::deserialize(deserializer).map(Some)
+}
+
+#[cfg(any(feature = "constraint-check", feature = "bcp-004-01"))]
+/// Compares numbers by value, regardless of whether they are represented as integer or float.
+pub(crate) fn compare(
+    a: &serde_json::Number,
+    b: &serde_json::Number,
+) -> Option<std::cmp::Ordering> {
+    match (a.as_i128(), b.as_i128()) {
+        (Some(a), Some(b)) => Some(a.cmp(&b)),
+        _ => a.as_f64()?.partial_cmp(&b.as_f64()?),
+    }
 }
 
 /// Parses a non-empty string of ASCII digits (unlike `from_str`, this rejects a leading `+`).

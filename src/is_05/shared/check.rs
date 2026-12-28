@@ -1,4 +1,5 @@
 use super::{Constraint, ReceiverPatch, SenderPatch};
+use crate::common::compare;
 use regex::Regex;
 use serde::Serialize;
 use serde_json::{Number, Value};
@@ -140,14 +141,6 @@ impl Constraint {
         }
 
         Ok(())
-    }
-}
-
-/// Compares numbers by value, regardless of whether they are represented as integer or float.
-fn compare(a: &Number, b: &Number) -> Option<Ordering> {
-    match (a.as_i128(), b.as_i128()) {
-        (Some(a), Some(b)) => Some(a.cmp(&b)),
-        _ => a.as_f64()?.partial_cmp(&b.as_f64()?),
     }
 }
 

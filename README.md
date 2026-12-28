@@ -10,11 +10,12 @@ functionality.
 
 Each specification has its own cargo feature and module, with a submodule for each API version.
 
-| Specification                                                      | Feature           | Modules                                                    |
-|--------------------------------------------------------------------|-------------------|------------------------------------------------------------|
-| [IS-04 Discovery & Registration](https://specs.amwa.tv/is-04/)     | `is-04` (default) | `is_04::v1_0`, `is_04::v1_1`, `is_04::v1_2`, `is_04::v1_3` |
-| [IS-05 Device Connection Management](https://specs.amwa.tv/is-05/) | `is-05` (default) | `is_05::v1_0`, `is_05::v1_1`, `is_05::v1_2`                |
-| [IS-08 Audio Channel Mapping](https://specs.amwa.tv/is-08/)        | `is-08` (default) | `is_08::v1_0`                                              |
+| Specification                                                         | Feature                | Modules                                                    |
+|-----------------------------------------------------------------------|------------------------|------------------------------------------------------------|
+| [IS-04 Discovery & Registration](https://specs.amwa.tv/is-04/)        | `is-04` (default)      | `is_04::v1_0`, `is_04::v1_1`, `is_04::v1_2`, `is_04::v1_3` |
+| [IS-05 Device Connection Management](https://specs.amwa.tv/is-05/)    | `is-05` (default)      | `is_05::v1_0`, `is_05::v1_1`, `is_05::v1_2`                |
+| [IS-08 Audio Channel Mapping](https://specs.amwa.tv/is-08/)           | `is-08` (default)      | `is_08::v1_0`                                              |
+| [BCP-004-01 Receiver Capabilities](https://specs.amwa.tv/bcp-004-01/) | `bcp-004-01` (default) | `bcp_004_01::v1_0`                                         |
 
 The optional feature `constraint-check` adds methods for checking IS-05 requests against the
 constraints of a sender or receiver:
@@ -43,6 +44,9 @@ assert_eq!(
 
 IS-08 requests can be checked against the restrictions of the inputs and outputs by means of
 `MapActivationRequest::check_constraints`, which doesn't need an additional feature.
+
+BCP-004-01 can be used for finding out whether a receiver accepts the stream of a sender, see the
+documentation of the `bcp_004_01` module.
 
 Types shared between specifications are in the `common` module, which is always available.
 
@@ -81,8 +85,10 @@ if let FlowDetails::RawAudio(audio) = &flow.details {
 ## Tests
 
 `tests/data` contains the JSON schemas and examples published by AMWA (Apache License 2.0, see the
-`LICENSE` and `NOTICE` files in there), taken from the `v1.x.x` branches of the respective repository. The tests verify that the examples survive a round trip
-through the types of this crate, and that the output conforms to the schemas.
+`LICENSE` and `NOTICE` files in there), taken from the `v1.x.x` branches of the respective
+repository, or from `main` in case of the NMOS Parameter Registers. The tests verify that the
+examples survive a round trip through the types of this crate, and that the output conforms to the
+schemas.
 
 ## License
 

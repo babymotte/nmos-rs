@@ -27,6 +27,7 @@ jobs:
           - --no-default-features --features is-04
           - --no-default-features --features is-05
           - --no-default-features --features is-08
+          - --no-default-features --features bcp-004-01
           - --no-default-features --features constraint-check
     steps:
       - uses: actions/checkout@v7

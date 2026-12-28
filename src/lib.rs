@@ -2,6 +2,9 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+#[cfg(feature = "bcp-004-01")]
+pub mod bcp_004_01;
+
 pub mod common;
 
 #[cfg(feature = "is-04")]
