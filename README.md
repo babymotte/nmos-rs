@@ -1,0 +1,55 @@
+# nmos-rs
+
+Rust types for the [AMWA NMOS specifications](https://specs.amwa.tv/nmos/), with
+[serde](https://serde.rs) support for their JSON representation.
+
+This crate contains data types only. It does not implement any HTTP, WebSocket or DNS-SD
+functionality.
+
+## Supported specifications
+
+Each specification has its own cargo feature and module, with a submodule for each API version.
+
+| Specification                                                                 | Feature           | Modules       |
+|-------------------------------------------------------------------------------|-------------------|---------------|
+| [IS-04 Discovery & Registration](https://specs.amwa.tv/is-04/)                | `is-04` (default) | `is_04::v1_3` |
+
+Types shared between specifications are in the `common` module, which is always available.
+
+## Example
+
+```rust
+# #[cfg(feature = "is-04")]
+# fn main() -> Result<(), serde_json::Error> {
+use nmos_rs::is_04::v1_3::{Flow, FlowDetails};
+
+let flow: Flow = serde_json::from_str(r#"{
+    "id": "b3bb5be7-9fe9-4324-a5bb-4c70e1084449",
+    "version": "1441704616:587121295",
+    "label": "Stage left",
+    "description": "",
+    "tags": {},
+    "source_id": "2aa143ac-0ab7-4d75-bc32-5c00c13d186f",
+    "device_id": "169feb2c-3fae-42a5-ae2e-f6f8cbce29cf",
+    "parents": [],
+    "format": "urn:x-nmos:format:audio",
+    "media_type": "audio/L24",
+    "sample_rate": { "numerator": 48000 },
+    "bit_depth": 24
+}"#)?;
+
+assert_eq!(flow.core.label, "Stage left");
+if let FlowDetails::RawAudio(audio) = &flow.details {
+    assert_eq!(audio.sample_rate.numerator, 48000);
+}
+# Ok(())
+# }
+# #[cfg(not(feature = "is-04"))]
+# fn main() {}
+```
+
+## Tests
+
+`tests/data` contains the JSON schemas and examples published by AMWA (Apache License 2.0, see the
+`LICENSE` and `NOTICE` files in there). The tests verify that the examples survive a round trip
+through the types of this crate, and that the output conforms to the schemas.
