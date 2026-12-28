@@ -42,16 +42,33 @@
 //!
 //! # Checking whether a receiver accepts a stream
 //!
-//! The parameters of a stream are spread over the source, flow and sender. `StreamParameters` can be
-//! created from these resources and combined by means of `merge`. Parameters which are not part of
-//! IS-04, such as the packet time, are only available from the transport file (e.g. an SDP file),
-//! which this crate doesn't parse. They have to be added manually.
+//! Constraint sets are not the only criterion. `Receiver::check_compatibility` also considers the
+//! receiver's `transport`, `format`, `media_types` and `event_types`:
 //!
-//! Constraints on parameters which are missing or not comparable are ignored, as recommended by the
-//! specification. `ConstraintSet::evaluate` tells which ones these are.
+//! ```
+//! # use nmos_rs::{bcp_004_01::v1_0::*, is_04::v1_3::*};
+//! # fn example(
+//! #     receiver: Receiver, source: Source, flow: Flow, sender: Sender
+//! # ) -> Result<(), serde_json::Error> {
+//! // not part of IS-04, but of the SDP file
+//! let additional = StreamParameters::new().with(Parameter::PacketTime, 1);
 //!
-//! Constraint sets are not the only criterion. The receiver's `transport`, `format`, `media_types`
-//! and `event_types` have to match, too.
+//! let result = receiver.check_compatibility(&source, &flow, &sender, additional)?;
+//! if result.is_compatible() {
+//!     println!("compatible, but not checked: {:?}", result.unknown);
+//! } else {
+//!     for mismatch in &result.mismatches {
+//!         println!("{mismatch}");
+//!     }
+//! }
+//! # Ok(())
+//! # }
+//! ```
+//!
+//! Parameters such as the packet time are only available from the transport file (e.g. an SDP file),
+//! which this crate doesn't parse. They have to be added manually. Constraints on parameters which
+//! are missing or not comparable are ignored, as recommended by the specification, but reported as
+//! unknown.
 //!
 //! # Leniency
 //!

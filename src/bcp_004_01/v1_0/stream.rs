@@ -276,13 +276,15 @@ impl ConstraintSet {
     /// Checks a stream against all constraints, regardless of whether this constraint set is
     /// [enabled](Self::is_enabled).
     ///
-    /// Numbers are compared exactly. This may be an issue in case of the packet time, which is
+    /// Media types are not case sensitive, and event types may contain a wildcard according to
+    /// IS-07. Numbers are compared exactly. This may be an issue in case of the packet time, which is
     /// rounded in some SDP files, e.g. to 0.12 or 0.33.
     pub fn evaluate(&self, stream: &StreamParameters) -> Evaluation {
         let mut evaluation = Evaluation::default();
         for (parameter, constraint) in &self.constraints {
             let compare = match parameter {
                 Parameter::MediaType => ParameterValue::compare_media_types,
+                Parameter::EventType => ParameterValue::compare_event_types,
                 _ => ParameterValue::compare,
             };
             let permitted = match stream.get(parameter) {

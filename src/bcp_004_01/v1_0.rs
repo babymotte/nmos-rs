@@ -1,7 +1,9 @@
 //! AMWA BCP-004-01 v1.0, see <https://specs.amwa.tv/bcp-004-01/v1.0>
 
+mod compatibility;
 mod stream;
 
+pub use compatibility::{Compatibility, Mismatch};
 pub use stream::{Evaluation, StreamParameters};
 
 use crate::{
@@ -331,6 +333,9 @@ impl ParameterConstraint {
     ///
     /// Returns `None` if this can't be decided, because the type of the value differs from that of
     /// the constraint. Numbers are compared by value, i.e. regardless of their representation.
+    ///
+    /// There is no special treatment of media types and event types, in contrast to
+    /// [`ConstraintSet::evaluate`].
     pub fn permits(&self, value: &ParameterValue) -> Option<bool> {
         self.permits_by(value, ParameterValue::compare)
     }

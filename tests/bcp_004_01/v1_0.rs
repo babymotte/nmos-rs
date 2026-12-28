@@ -351,9 +351,8 @@ fn as_json(stream: &StreamParameters) -> Value {
     Value::Object(parameters.collect())
 }
 
-#[test]
-fn audio_resources() {
-    let source: v1_3::Source = serde_json::from_value(json!({
+fn source(format: &str, attributes: Value) -> v1_3::Source {
+    let mut source = json!({
         "id": "2aa143ac-0ab7-4d75-bc32-5c00c13d186f",
         "version": "0:0",
         "label": "",
@@ -364,10 +363,54 @@ fn audio_resources() {
         "parents": [],
         "clock_name": null,
         "grain_rate": { "numerator": 1000 },
+        "format": format!("urn:x-nmos:format:{format}")
+    });
+    let attributes = attributes.as_object().unwrap().clone();
+    source.as_object_mut().unwrap().extend(attributes);
+    IS_04.validate("source", &source).unwrap();
+    serde_json::from_value(source).unwrap()
+}
+
+fn sender(transport: &str) -> v1_3::Sender {
+    let sender = json!({
+        "id": "1f3ea8d2-2ea6-4a8b-8a5c-0c0c4c6a5e0d",
+        "version": "0:0",
+        "label": "",
+        "description": "",
+        "tags": {},
+        "flow_id": "b3bb5be7-9fe9-4324-a5bb-4c70e1084449",
+        "transport": format!("urn:x-nmos:transport:{transport}"),
+        "device_id": "169feb2c-3fae-42a5-ae2e-f6f8cbce29cf",
+        "manifest_href": null,
+        "interface_bindings": [],
+        "subscription": { "receiver_id": null, "active": true }
+    });
+    IS_04.validate("sender", &sender).unwrap();
+    serde_json::from_value(sender).unwrap()
+}
+
+fn audio_source(channels: usize) -> v1_3::Source {
+    source(
+        "audio",
+        json!({ "channels": vec![json!({ "label": "" }); channels] }),
+    )
+}
+
+fn audio_flow(bit_depth: u32, sample_rate: u32) -> v1_3::Flow {
+    flow(json!({
         "format": "urn:x-nmos:format:audio",
-        "channels": [{ "label": "L" }, { "label": "R" }]
+        "media_type": format!("audio/L{bit_depth}"),
+        "sample_rate": { "numerator": sample_rate },
+        "bit_depth": bit_depth
     }))
-    .unwrap();
+}
+
+#[test]
+fn audio_resources() {
+    let source = source(
+        "audio",
+        json!({ "channels": [{ "label": "L" }, { "label": "R" }] }),
+    );
     let flow = flow(json!({
         "format": "urn:x-nmos:format:audio",
         "media_type": "audio/L24",
@@ -591,4 +634,173 @@ fn events() {
     let expected =
         json!({ "format:media_type": "application/json", "format:event_type": "boolean" });
     assert_eq!(as_json(&StreamParameters::from(&flow)), expected);
+}
+
+/// The receiver accepts L24 and L16 at 48 kHz, with up to 16 channels at a packet time of 0.125 ms
+/// or up to 8 channels at 1 ms.
+#[test]
+fn compatible_audio() {
+    let receiver: v1_3::Receiver = serde_json::from_value(SPEC.example("receiver-audio")).unwrap();
+    let check = |channels, packet_time: Option<&str>| {
+        let mut additional = StreamParameters::new();
+        if let Some(packet_time) = packet_time {
+            additional.insert(Parameter::PacketTime, number(packet_time));
+        }
+        let (source, flow) = (audio_source(channels), audio_flow(24, 48000));
+        let sender = sender("rtp.mcast");
+        let result = receiver
+            .check_compatibility(&source, &flow, &sender, additional.clone())
+            .unwrap();
+
+        // same result for earlier versions
+        let v1_2_result = serde_json::from_value::<v1_2::Receiver>(json!(receiver))
+            .unwrap()
+            .check_compatibility(
+                &serde_json::from_value(json!(source)).unwrap(),
+                &serde_json::from_value(json!(flow)).unwrap(),
+                &serde_json::from_value(json!(sender)).unwrap(),
+                additional,
+            )
+            .unwrap();
+        assert_eq!(v1_2_result, result);
+        result
+    };
+
+    let result = check(8, Some("1"));
+    assert!(result.is_compatible());
+    assert_eq!((result.matching.len(), result.unknown.len()), (1, 0));
+
+    let result = check(16, Some("1"));
+    assert_eq!(result.mismatches, [Mismatch::ConstraintSets]);
+    assert!(result.matching.is_empty());
+    // the reasons are available
+    let sets = receiver.caps.constraint_sets().unwrap().unwrap();
+    let violated: Vec<_> = sets
+        .sets
+        .iter()
+        .map(|s| s.evaluate(&result.stream).violated)
+        .collect();
+    assert_eq!(
+        violated,
+        [[Parameter::PacketTime], [Parameter::ChannelCount]]
+    );
+
+    let result = check(16, None);
+    assert!(result.is_compatible());
+    assert_eq!(
+        (result.matching.len(), result.unknown),
+        (1, vec![Parameter::PacketTime])
+    );
+
+    assert!(!check(17, None).is_compatible());
+}
+
+#[test]
+fn all_mismatches_are_reported() {
+    let mut receiver: v1_3::Receiver =
+        serde_json::from_value(SPEC.example("receiver-video-1080")).unwrap();
+    receiver.transport = "urn:x-nmos:transport:rtp.ucast".into();
+    let result = receiver
+        .check_compatibility(
+            &audio_source(2),
+            &audio_flow(24, 48000),
+            &sender("rtp.mcast"),
+            StreamParameters::new(),
+        )
+        .unwrap();
+    let messages: Vec<_> = result.mismatches.iter().map(ToString::to_string).collect();
+    // the grain rate is the only constrained parameter the audio source has in common with video
+    assert_eq!(
+        messages,
+        [
+            "the sender uses urn:x-nmos:transport:rtp.mcast, but the receiver requires \
+            urn:x-nmos:transport:rtp.ucast",
+            "the format of the flow is Audio, but the receiver requires Video",
+            "the receiver doesn't accept the media type audio/L24",
+            "the stream doesn't satisfy any of the receiver's constraint sets",
+        ]
+    );
+}
+
+#[test]
+fn receiver_without_constraint_sets() {
+    let mut receiver: v1_3::Receiver =
+        serde_json::from_value(SPEC.example("receiver-audio")).unwrap();
+    receiver.caps = v1_3::ReceiverCaps::default();
+    let check = |receiver: &v1_3::Receiver| {
+        receiver.check_compatibility(
+            &audio_source(64),
+            &audio_flow(16, 96000),
+            &sender("rtp"),
+            StreamParameters::new(),
+        )
+    };
+    let result = check(&receiver).unwrap();
+    assert!(result.is_compatible() && result.unknown.is_empty() && result.matching.is_empty());
+
+    receiver.caps.media_types = Some(vec!["AUDIO/l16".into()]);
+    assert!(check(&receiver).unwrap().is_compatible());
+
+    // unlike none at all, an empty list is never satisfied
+    let sets = ConstraintSets::default();
+    receiver.caps.set_constraint_sets(&sets).unwrap();
+    assert_eq!(
+        check(&receiver).unwrap().mismatches,
+        [Mismatch::ConstraintSets]
+    );
+
+    receiver.caps.extensions.remove("version");
+    assert!(check(&receiver).is_err());
+}
+
+#[test]
+fn compatible_event_types() {
+    let mut receiver: v1_3::Receiver =
+        serde_json::from_value(SPEC.example("receiver-audio")).unwrap();
+    receiver.transport = "urn:x-nmos:transport:websocket".into();
+    receiver.format = v1_3::Format::Data;
+    receiver.caps = v1_3::ReceiverCaps {
+        event_types: Some(vec![
+            "boolean".to_owned(),
+            "number/temperature/*".to_owned(),
+        ]),
+        ..Default::default()
+    };
+    let check = |receiver: &v1_3::Receiver, event_type: Option<&str>| {
+        let mut attributes =
+            json!({ "format": "urn:x-nmos:format:data", "media_type": "application/json" });
+        if let Some(event_type) = event_type {
+            attributes["event_type"] = json!(event_type);
+        }
+        let (source, flow) = (source("data", json!({})), flow(attributes));
+        receiver
+            .check_compatibility(
+                &source,
+                &flow,
+                &sender("websocket"),
+                StreamParameters::new(),
+            )
+            .unwrap()
+    };
+    assert!(check(&receiver, Some("boolean")).is_compatible());
+    assert!(check(&receiver, Some("number/temperature/C")).is_compatible());
+    let event_type = "number".to_owned();
+    assert_eq!(
+        check(&receiver, Some("number")).mismatches,
+        [Mismatch::EventType { event_type }]
+    );
+    let result = check(&receiver, None);
+    assert!(result.is_compatible());
+    assert_eq!(result.unknown, [Parameter::EventType]);
+
+    // wildcards are also supported by constraint sets
+    let set = set(json!({ "urn:x-nmos:cap:format:event_type": { "enum": ["number/*"] } }));
+    receiver.caps = v1_3::ReceiverCaps::default();
+    let sets = ConstraintSets {
+        sets: vec![set],
+        ..Default::default()
+    };
+    receiver.caps.set_constraint_sets(&sets).unwrap();
+    assert!(check(&receiver, Some("number/temperature/C")).is_compatible());
+    assert!(!check(&receiver, Some("boolean")).is_compatible());
 }

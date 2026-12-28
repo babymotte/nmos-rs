@@ -45,8 +45,8 @@ assert_eq!(
 IS-08 requests can be checked against the restrictions of the inputs and outputs by means of
 `MapActivationRequest::check_constraints`, which doesn't need an additional feature.
 
-BCP-004-01 can be used for finding out whether a receiver accepts the stream of a sender, see the
-documentation of the `bcp_004_01` module.
+With BCP-004-01, `Receiver::check_compatibility` tells whether a receiver accepts the stream of a
+sender, see the documentation of the `bcp_004_01` module.
 
 Types shared between specifications are in the `common` module, which is always available.
 
