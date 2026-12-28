@@ -6,6 +6,9 @@ authors = ["Michael Bachmann <mbachmann@bbmsoft.net>"]
 description = "Rust types for the AMWA NMOS specifications"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/babymotte/nmos-rs"
+keywords = ["amwa", "nmos", "is04"]
+categories = ["api-bindings"]
+
 
 [features]
 default = ["is-04"]
