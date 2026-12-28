@@ -21,8 +21,8 @@ impl Spec {
     fn strip_version(&self, name: &str) -> String {
         let version = self.0.split('/').next_back().unwrap();
         let name = name.replace(&format!("-{version}-"), "-");
-        match name.strip_prefix(version) {
-            Some(name) => name[1..].to_owned(),
+        match name.strip_prefix(&format!("{version}-")) {
+            Some(name) => name.to_owned(),
             None => name,
         }
     }

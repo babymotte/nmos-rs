@@ -7,7 +7,7 @@ use nmos_rs::{
 use serde_json::{Number, Value, json};
 
 const SPEC: Spec = Spec("bcp-004-01/v1.0");
-const REGISTER: Spec = Spec("parameter-registers");
+const REGISTER: Spec = Spec("parameter-registers/capabilities");
 const IS_04: Spec = Spec("is-04/v1.3");
 
 fn constraint_sets(example: &str) -> ConstraintSets {

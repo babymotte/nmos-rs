@@ -2,6 +2,12 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+#[cfg(feature = "bcp-002-01")]
+pub mod bcp_002_01;
+
+#[cfg(feature = "bcp-002-02")]
+pub mod bcp_002_02;
+
 #[cfg(feature = "bcp-004-01")]
 pub mod bcp_004_01;
 
