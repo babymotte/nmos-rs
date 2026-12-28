@@ -20,6 +20,8 @@ Each specification has its own cargo feature and module, with a submodule for ea
 | [BCP-002-01 Natural Grouping](https://specs.amwa.tv/bcp-002-01/)                 | `bcp-002-01` (default) | `bcp_002_01::v1_0`                                         |
 | [BCP-002-02 Asset Distinguishing Information](https://specs.amwa.tv/bcp-002-02/) | `bcp-002-02` (default) | `bcp_002_02::v1_0`                                         |
 | [BCP-004-01 Receiver Capabilities](https://specs.amwa.tv/bcp-004-01/)            | `bcp-004-01` (default) | `bcp_004_01::v1_0`                                         |
+| [BCP-008-01 Receiver Status Monitoring](https://specs.amwa.tv/bcp-008-01/)       | `bcp-008-01` (default) | `bcp_008_01::v1_0`                                         |
+| [BCP-008-02 Sender Status Monitoring](https://specs.amwa.tv/bcp-008-02/)         | `bcp-008-02` (default) | `bcp_008_02::v1_0`                                         |
 | [MS-05-02 NMOS Control Framework](https://specs.amwa.tv/ms-05-02/)               | `ms-05-02` (default)   | `ms_05_02::v1_0`                                           |
 
 The optional feature `constraint-check` adds methods for checking IS-05 requests against the
@@ -55,7 +57,8 @@ sender, see the documentation of the `bcp_004_01` module.
 
 IS-12 messages access the objects of the control framework, which is why `is-12` enables `ms-05-02`.
 The methods of the standard classes are types, so commands and responses can be created and evaluated
-in a type-safe way, see the documentation of the `is_12` module.
+in a type-safe way, see the documentation of the `is_12` module. BCP-008-01 and BCP-008-02 add the
+classes for monitoring receivers and senders.
 
 Types shared between specifications are in the `common` module, which is always available.
 
@@ -95,9 +98,9 @@ if let FlowDetails::RawAudio(audio) = &flow.details {
 
 `tests/data` contains the JSON schemas and examples published by AMWA (Apache License 2.0, see the
 `LICENSE` and `NOTICE` files in there), taken from the `v1.x.x` branches of the respective
-repository, or from `main` in case of the NMOS Parameter Registers. The examples of IS-12 are
-extracted from its documentation, and MS-05-02 has models of its classes and datatypes instead of
-schemas and examples. The tests verify that the examples survive a round trip through the types of
+repository, or from `main` in case of the NMOS Parameter Registers and Control Feature Sets. The
+examples of IS-12 are extracted from its documentation, and MS-05-02 and BCP-008 have models of their
+classes and datatypes instead of schemas and examples. The tests verify that the examples survive a round trip through the types of
 this crate, and that the output conforms to the schemas or models.
 
 ## License

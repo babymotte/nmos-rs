@@ -11,6 +11,15 @@ pub mod bcp_002_02;
 #[cfg(feature = "bcp-004-01")]
 pub mod bcp_004_01;
 
+#[cfg(any(feature = "bcp-008-01", feature = "bcp-008-02"))]
+mod bcp_008;
+
+#[cfg(feature = "bcp-008-01")]
+pub mod bcp_008_01;
+
+#[cfg(feature = "bcp-008-02")]
+pub mod bcp_008_02;
+
 pub mod common;
 
 #[cfg(feature = "is-04")]

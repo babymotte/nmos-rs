@@ -32,6 +32,8 @@ jobs:
           - --no-default-features --features bcp-002-01
           - --no-default-features --features bcp-002-02
           - --no-default-features --features bcp-004-01
+          - --no-default-features --features bcp-008-01
+          - --no-default-features --features bcp-008-02
           - --no-default-features --features ms-05-02
           - --no-default-features --features constraint-check
     steps:

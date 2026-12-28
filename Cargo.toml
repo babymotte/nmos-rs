@@ -1,6 +1,6 @@
 [package]
 name = "nmos-rs"
-version = "0.1.7"
+version = "0.1.8"
 edition = "2024"
 authors = ["Michael Bachmann <mbachmann@bbmsoft.net>"]
 description = "Rust types for the AMWA NMOS specifications"
@@ -20,6 +20,8 @@ default = [
     "bcp-002-01",
     "bcp-002-02",
     "bcp-004-01",
+    "bcp-008-01",
+    "bcp-008-02",
     "ms-05-02",
 ]
 # AMWA IS-04 Discovery & Registration
@@ -38,6 +40,10 @@ bcp-002-01 = []
 bcp-002-02 = []
 # AMWA BCP-004-01 Receiver Capabilities
 bcp-004-01 = ["is-04"]
+# AMWA BCP-008-01 Receiver Status Monitoring
+bcp-008-01 = ["ms-05-02"]
+# AMWA BCP-008-02 Sender Status Monitoring
+bcp-008-02 = ["ms-05-02"]
 # AMWA MS-05-02 NMOS Control Framework
 ms-05-02 = []
 # Checking IS-05 requests against the constraints of a sender or receiver
@@ -84,6 +90,14 @@ required-features = ["bcp-002-02"]
 [[test]]
 name = "bcp_004_01"
 required-features = ["bcp-004-01"]
+
+[[test]]
+name = "bcp_008_01"
+required-features = ["bcp-008-01"]
+
+[[test]]
+name = "bcp_008_02"
+required-features = ["bcp-008-02"]
 
 [[test]]
 name = "ms_05_02"

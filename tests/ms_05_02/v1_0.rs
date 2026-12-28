@@ -1,73 +1,8 @@
-use crate::spec::round_trip_unchecked;
+use crate::{models::*, spec::round_trip_unchecked};
 use nmos_rs::ms_05_02::v1_0::{classes::*, *};
-use serde::{Serialize, de::DeserializeOwned};
-use serde_json::{Value, json};
-use std::{
-    collections::{BTreeMap, BTreeSet},
-    fmt::Debug,
-    fs,
-    path::PathBuf,
-};
+use serde_json::json;
 
 const NMOS_ID: &str = "8a7bb1c1-4a82-4fd9-a4fb-96f68f560831";
-
-/// The models published by AMWA by file name.
-fn models(kind: &str) -> BTreeMap<String, Value> {
-    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/data/ms-05-02/v1.0/models")
-        .join(kind);
-    fs::read_dir(dir)
-        .unwrap()
-        .map(|entry| {
-            let path = entry.unwrap().path();
-            let contents = fs::read_to_string(&path).unwrap();
-            let name = path.file_stem().unwrap().to_str().unwrap().to_owned();
-            (name, serde_json::from_str(&contents).unwrap())
-        })
-        .collect()
-}
-
-fn class(id: &NcClassId) -> NcClassDescriptor {
-    serde_json::from_value(models("classes")[&id.to_string()].clone()).unwrap()
-}
-
-fn datatype(name: &str) -> NcDatatypeDescriptor {
-    serde_json::from_value(models("datatypes")[name].clone()).unwrap()
-}
-
-/// The names of all fields of a struct, including inherited ones.
-fn fields(name: &str) -> BTreeSet<String> {
-    let NcDatatypeDetails::Struct {
-        fields: own,
-        parent_type,
-    } = datatype(name).details
-    else {
-        panic!("{name} is not a struct");
-    };
-    let mut names: BTreeSet<_> = own.into_iter().map(|field| field.name).collect();
-    if let Some(parent) = parent_type {
-        names.extend(fields(&parent));
-    }
-    names
-}
-
-fn keys(value: &Value) -> BTreeSet<String> {
-    value.as_object().unwrap().keys().cloned().collect()
-}
-
-fn with(mut value: Value, name: &str, attribute: Value) -> Value {
-    value[name] = attribute;
-    value
-}
-
-fn without(mut value: Value, name: &str) -> Value {
-    value.as_object_mut().unwrap().remove(name).unwrap();
-    value
-}
-
-fn rejects<T: DeserializeOwned + Debug>(value: Value) -> String {
-    serde_json::from_value::<T>(value).unwrap_err().to_string()
-}
 
 #[test]
 fn class_models() {
@@ -133,22 +68,6 @@ fn class_ids_and_roles() {
     }
 }
 
-/// Compares constants with the properties of a class, given in the same order.
-macro_rules! check_properties {
-    ($class:ident: $($constant:ident,)*) => {
-        let expected: Vec<_> = class(&$class::CLASS_ID)
-            .properties
-            .into_iter()
-            .map(|property| (property.name.to_lowercase(), property.id))
-            .collect();
-        let actual: Vec<(String, NcPropertyId)> = vec![$((
-            stringify!($constant).replace('_', "").to_lowercase(),
-            $class::properties::$constant,
-        ),)*];
-        assert_eq!(actual, expected);
-    };
-}
-
 #[test]
 fn properties() {
     check_properties!(nc_object: CLASS_ID, OID, CONSTANT_OID, OWNER, ROLE, USER_LABEL, TOUCHPOINTS,
@@ -170,30 +89,6 @@ fn events() {
     for (id, model) in models("classes") {
         assert!(id == "1" || model["events"] == json!([]));
     }
-}
-
-/// Compares the method with the model and returns its name.
-#[track_caller]
-fn check_method<M: Method + PartialEq + Debug>(
-    class_id: NcClassId,
-    result_datatype: &str,
-    arguments: Value,
-) -> String {
-    let method = class(&class_id)
-        .methods
-        .into_iter()
-        .find(|method| method.id == M::ID)
-        .unwrap();
-    let parameters: BTreeSet<_> = method.parameters.into_iter().map(|p| p.name).collect();
-    assert_eq!(keys(&arguments), parameters);
-    round_trip_unchecked::<M>(arguments.clone());
-    for name in parameters {
-        rejects::<M>(without(arguments.clone(), &name));
-    }
-    assert_eq!(method.result_datatype, result_datatype);
-    let type_name = std::any::type_name::<M>().rsplit("::").next().unwrap();
-    assert_eq!(method.name, type_name);
-    method.name
 }
 
 #[test]
@@ -271,20 +166,6 @@ fn methods() {
         .map(|model| model["methods"].as_array().unwrap().len())
         .sum::<usize>();
     assert_eq!(checked.len(), all);
-}
-
-/// Checks that a type has the same fields as the model.
-#[track_caller]
-fn check_struct<T: Serialize + DeserializeOwned + PartialEq + Debug>(name: &str, json: Value) -> T {
-    assert_eq!(keys(&json), fields(name), "{name}");
-    for field in keys(&json) {
-        // see the module documentation
-        if field != "isDeprecated" {
-            rejects::<T>(without(json.clone(), &field));
-        }
-    }
-    round_trip_unchecked::<T>(with(json.clone(), "x-vendor", json!(1)));
-    round_trip_unchecked(json).0
 }
 
 #[test]
@@ -373,30 +254,6 @@ fn deprecation_defaults_to_false() {
     let property: NcPropertyDescriptor =
         serde_json::from_value(without(property, "isDeprecated")).unwrap();
     assert!(!property.is_deprecated);
-}
-
-/// Compares an enum with the model.
-#[track_caller]
-fn check_enum<
-    T: From<u16> + Into<u16> + Copy + Serialize + DeserializeOwned + PartialEq + Debug,
->(
-    name: &str,
-) {
-    let NcDatatypeDetails::Enum { items } = datatype(name).details else {
-        panic!("{name} is not an enum");
-    };
-    for value in 0..=u16::MAX {
-        let actual = T::from(value);
-        assert_eq!(actual.into(), value);
-        match items.iter().find(|item| item.value == value) {
-            Some(item) => assert_eq!(format!("{actual:?}"), item.name),
-            None => assert_eq!(format!("{actual:?}"), format!("Other({value})")),
-        }
-    }
-    round_trip_unchecked::<T>(json!(items[0].value));
-    round_trip_unchecked::<T>(json!(65535));
-    rejects::<T>(json!(65536));
-    rejects::<T>(json!("0"));
 }
 
 #[test]

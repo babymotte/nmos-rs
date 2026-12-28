@@ -10,6 +10,7 @@ use super::{
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+/// Defines the IDs of the properties of a class. `NcPropertyId` must be in scope.
 macro_rules! properties {
     ($($(#[$meta:meta])* $name:ident = $level:literal p $index:literal,)+) => {
         /// IDs of the properties.
@@ -25,11 +26,16 @@ macro_rules! properties {
     };
 }
 
+#[cfg(any(feature = "bcp-008-01", feature = "bcp-008-02"))]
+pub(crate) use properties;
+
+/// Defines types for the methods of a class. `Method`, `NcMethodId`, `Serialize` and `Deserialize`
+/// must be in scope.
 macro_rules! methods {
     ($(
         $(#[$meta:meta])*
         $name:ident = $level:literal m $index:literal {
-            $($(#[$param_meta:meta])* $param:ident: $type:ty,)+
+            $($(#[$param_meta:meta])* $param:ident: $type:ty,)*
         } -> $value:ty,
     )+) => {
         $(
@@ -38,7 +44,7 @@ macro_rules! methods {
             #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
             #[serde(rename_all = "camelCase")]
             pub struct $name {
-                $($(#[$param_meta])* pub $param: $type,)+
+                $($(#[$param_meta])* pub $param: $type,)*
             }
 
             impl Method for $name {
@@ -48,6 +54,9 @@ macro_rules! methods {
         )+
     };
 }
+
+#[cfg(any(feature = "bcp-008-01", feature = "bcp-008-02"))]
+pub(crate) use methods;
 
 /// `NcObject`: the base class of all classes.
 pub mod nc_object {
