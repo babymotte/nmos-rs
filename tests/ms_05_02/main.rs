@@ -8,6 +8,8 @@ mod spec;
 #[path = "../common/models.rs"]
 mod models;
 
+#[cfg(feature = "constraint-check")]
+mod check;
 mod v1_0;
 
 /// The directory of the models.

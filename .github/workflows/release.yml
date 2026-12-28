@@ -36,6 +36,7 @@ jobs:
           - --no-default-features --features bcp-008-02
           - --no-default-features --features ms-05-02
           - --no-default-features --features constraint-check
+          - --no-default-features --features constraint-check,ms-05-02
     steps:
       - uses: actions/checkout@v7
 

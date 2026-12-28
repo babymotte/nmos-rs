@@ -49,6 +49,9 @@ assert_eq!(
 # fn main() {}
 ```
 
+It also adds methods for checking whether a value may be assigned to a property of an MS-05-02
+object, see the documentation of the `ms_05_02` module.
+
 IS-08 requests can be checked against the restrictions of the inputs and outputs by means of
 `MapActivationRequest::check_constraints`, which doesn't need an additional feature.
 
@@ -99,9 +102,10 @@ if let FlowDetails::RawAudio(audio) = &flow.details {
 `tests/data` contains the JSON schemas and examples published by AMWA (Apache License 2.0, see the
 `LICENSE` and `NOTICE` files in there), taken from the `v1.x.x` branches of the respective
 repository, or from `main` in case of the NMOS Parameter Registers and Control Feature Sets. The
-examples of IS-12 are extracted from its documentation, and MS-05-02 and BCP-008 have models of their
-classes and datatypes instead of schemas and examples. The tests verify that the examples survive a round trip through the types of
-this crate, and that the output conforms to the schemas or models.
+examples of IS-12 are extracted from its documentation, and MS-05-02 and BCP-008 have models of
+their classes and datatypes instead of schemas and examples. The tests verify that the examples
+survive a round trip through the types of this crate, and that the output conforms to the schemas or
+models.
 
 ## License
 

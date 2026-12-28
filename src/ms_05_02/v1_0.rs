@@ -1,5 +1,7 @@
 //! AMWA MS-05-02 v1.0, see <https://specs.amwa.tv/ms-05-02/branches/v1.0.x>
 
+#[cfg(feature = "constraint-check")]
+mod check;
 pub mod classes;
 mod constraints;
 mod descriptor;
@@ -9,6 +11,8 @@ mod id;
 mod method;
 mod touchpoint;
 
+#[cfg(feature = "constraint-check")]
+pub use check::{ConstraintError, Violation};
 pub use constraints::*;
 pub use descriptor::*;
 pub use device::*;

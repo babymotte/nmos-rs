@@ -1,6 +1,6 @@
 [package]
 name = "nmos-rs"
-version = "0.1.8"
+version = "0.1.9"
 edition = "2024"
 authors = ["Michael Bachmann <mbachmann@bbmsoft.net>"]
 description = "Rust types for the AMWA NMOS specifications"
@@ -46,7 +46,8 @@ bcp-008-01 = ["ms-05-02"]
 bcp-008-02 = ["ms-05-02"]
 # AMWA MS-05-02 NMOS Control Framework
 ms-05-02 = []
-# Checking IS-05 requests against the constraints of a sender or receiver
+# Checking IS-05 requests against the constraints of a sender or receiver, and, if `ms-05-02` is
+# enabled, checking the values of properties against their constraints
 constraint-check = ["is-05", "dep:regex"]
 
 [dependencies]

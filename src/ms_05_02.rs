@@ -1,9 +1,9 @@
 //! AMWA MS-05-02: NMOS Control Framework
 //!
 //! The control framework describes devices as a tree of objects. Objects are instances of classes,
-//! which define properties, methods and events. This module contains the datatypes of the framework,
-//! and the identifiers and methods of its standard [classes](v1_0::classes). The messages for
-//! accessing objects via WebSocket are in the `is_12` module.
+//! which define properties, methods and events. This module contains the datatypes of the
+//! framework, and the identifiers and methods of its standard [classes](v1_0::classes). The
+//! messages for accessing objects via WebSocket are in the `is_12` module.
 //!
 //! Types have the same names as in the specification:
 //!
@@ -44,5 +44,13 @@
 //! * names, URIs, regular expressions and version codes are plain strings
 //! * class IDs may be any sequence of integers
 //! * level and index of an element ID may be zero
+//! * the values of properties don't have to satisfy the constraints of the device, see below
+//!
+//! # Constraints
+//!
+//! With the `constraint-check` feature enabled, `NcPropertyDescriptor` has the methods
+//! `check_value` and `check_item`, which tell whether a value may be assigned to the property.
+//! Controllers can use them before calling `Set`, and devices for validating the argument of such a
+//! call. `NcParameterDescriptor` has the method `check_value` for the arguments of other methods.
 
 pub mod v1_0;
