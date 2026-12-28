@@ -53,3 +53,16 @@ if let FlowDetails::RawAudio(audio) = &flow.details {
 `tests/data` contains the JSON schemas and examples published by AMWA (Apache License 2.0, see the
 `LICENSE` and `NOTICE` files in there), taken from the `v1.x.x` branches of the respective repository. The tests verify that the examples survive a round trip
 through the types of this crate, and that the output conforms to the schemas.
+
+## License
+
+Licensed under either of
+
+* Apache License, Version 2.0 ([LICENSE-APACHE](https://github.com/babymotte/nmos-rs/blob/main/LICENSE-APACHE))
+* MIT license ([LICENSE-MIT](https://github.com/babymotte/nmos-rs/blob/main/LICENSE-MIT))
+
+at your option. The files in `tests/data` are published by AMWA under the Apache License 2.0 only.
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in the
+work by you, as defined in the Apache-2.0 license, shall be dual licensed as above, without any
+additional terms or conditions.
