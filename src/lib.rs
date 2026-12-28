@@ -22,5 +22,8 @@ pub mod is_05;
 #[cfg(feature = "is-08")]
 pub mod is_08;
 
+#[cfg(feature = "is-09")]
+pub mod is_09;
+
 pub use serde_json;
 pub use uuid;

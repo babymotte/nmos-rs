@@ -31,7 +31,7 @@ pub use super::shared::{
     AudioChannel, AudioSource, ChannelSymbol, Clock, ClockName, CodedAudioFlow, CodedVideoFlow,
     Colorspace, ComponentName, ControlType, DeviceType, DidSdid, Format, GenericFlow,
     GenericSource, InterlaceMode, InternalClock, InvalidClockName, MediaType, Protocol, PtpClock,
-    PtpVersion, RawAudioFlow, RawVideoFlow, ResourceCore, SdiAncillaryFlow, TransferCharacteristic,
+    PtpVersion, RawAudioFlow, RawVideoFlow, SdiAncillaryFlow, TransferCharacteristic,
     VideoAttributes, VideoComponent,
     before_v1_3::{
         Control, Device, Endpoint, Flow, FlowDetails, NodeApi, ReceiverCaps, Service, Source,
@@ -39,7 +39,7 @@ pub use super::shared::{
     },
 };
 #[doc(inline)]
-pub use crate::common::{ErrorResponse, Transport};
+pub use crate::common::{ErrorResponse, ResourceCore, Transport};
 pub use resource::*;
 
 use crate::common::{ApiVersion, Extensions, required_nullable};

@@ -1,6 +1,6 @@
 [package]
 name = "nmos-rs"
-version = "0.1.5"
+version = "0.1.6"
 edition = "2024"
 authors = ["Michael Bachmann <mbachmann@bbmsoft.net>"]
 description = "Rust types for the AMWA NMOS specifications"
@@ -11,13 +11,15 @@ categories = ["api-bindings"]
 
 
 [features]
-default = ["is-04", "is-05", "is-08", "bcp-002-01", "bcp-002-02", "bcp-004-01"]
+default = ["is-04", "is-05", "is-08", "is-09", "bcp-002-01", "bcp-002-02", "bcp-004-01"]
 # AMWA IS-04 Discovery & Registration
 is-04 = []
 # AMWA IS-05 Device Connection Management
 is-05 = []
 # AMWA IS-08 Audio Channel Mapping
 is-08 = []
+# AMWA IS-09 System Parameters
+is-09 = []
 # AMWA BCP-002-01 Natural Grouping
 bcp-002-01 = []
 # AMWA BCP-002-02 Asset Distinguishing Information
@@ -48,6 +50,10 @@ required-features = ["is-05"]
 [[test]]
 name = "is_08"
 required-features = ["is-08"]
+
+[[test]]
+name = "is_09"
+required-features = ["is-09"]
 
 [[test]]
 name = "bcp_002_01"

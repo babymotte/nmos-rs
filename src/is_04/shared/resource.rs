@@ -1,21 +1,6 @@
-use crate::common::{Extensions, Tags, TaiTimestamp};
-use serde::{Deserialize, Serialize};
-use uuid::Uuid;
+pub use crate::common::ResourceCore;
 
-/// The attributes common to all resources.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ResourceCore {
-    /// Globally unique identifier
-    pub id: Uuid,
-    /// The instant at which an attribute of the resource last changed
-    pub version: TaiTimestamp,
-    /// Freeform label
-    pub label: String,
-    /// Detailed description
-    pub description: String,
-    /// Freeform tags
-    pub tags: Tags,
-}
+use crate::common::Extensions;
 
 /// The type of a resource.
 pub(crate) enum ResourceType {

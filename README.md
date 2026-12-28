@@ -15,6 +15,7 @@ Each specification has its own cargo feature and module, with a submodule for ea
 | [IS-04 Discovery & Registration](https://specs.amwa.tv/is-04/)                   | `is-04` (default)      | `is_04::v1_0`, `is_04::v1_1`, `is_04::v1_2`, `is_04::v1_3` |
 | [IS-05 Device Connection Management](https://specs.amwa.tv/is-05/)               | `is-05` (default)      | `is_05::v1_0`, `is_05::v1_1`, `is_05::v1_2`                |
 | [IS-08 Audio Channel Mapping](https://specs.amwa.tv/is-08/)                      | `is-08` (default)      | `is_08::v1_0`                                              |
+| [IS-09 System Parameters](https://specs.amwa.tv/is-09/)                          | `is-09` (default)      | `is_09::v1_0`                                              |
 | [BCP-002-01 Natural Grouping](https://specs.amwa.tv/bcp-002-01/)                 | `bcp-002-01` (default) | `bcp_002_01::v1_0`                                         |
 | [BCP-002-02 Asset Distinguishing Information](https://specs.amwa.tv/bcp-002-02/) | `bcp-002-02` (default) | `bcp_002_02::v1_0`                                         |
 | [BCP-004-01 Receiver Capabilities](https://specs.amwa.tv/bcp-004-01/)            | `bcp-004-01` (default) | `bcp_004_01::v1_0`                                         |

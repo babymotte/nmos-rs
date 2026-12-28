@@ -137,7 +137,12 @@ where
 ///
 /// To be used with `default` and `deserialize_with`. By default serde treats `null` like a missing
 /// attribute.
-#[cfg(any(feature = "is-05", feature = "is-08", feature = "bcp-004-01"))]
+#[cfg(any(
+    feature = "is-05",
+    feature = "is-08",
+    feature = "is-09",
+    feature = "bcp-004-01"
+))]
 pub(crate) fn present<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
 where
     D: Deserializer<'de>,
@@ -362,6 +367,21 @@ open_enum! {
         /// USB:
         Usb = "urn:x-nmos:transport:usb",
     }
+}
+
+/// The attributes common to all resources.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ResourceCore {
+    /// Globally unique identifier
+    pub id: uuid::Uuid,
+    /// The instant at which an attribute of the resource last changed
+    pub version: TaiTimestamp,
+    /// Freeform label
+    pub label: String,
+    /// Detailed description
+    pub description: String,
+    /// Freeform tags
+    pub tags: Tags,
 }
 
 /// When to apply changes, e.g. the staged parameters of a sender or receiver.
