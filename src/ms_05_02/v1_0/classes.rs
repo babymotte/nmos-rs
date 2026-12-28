@@ -55,7 +55,7 @@ macro_rules! methods {
     };
 }
 
-#[cfg(any(feature = "bcp-008-01", feature = "bcp-008-02"))]
+#[cfg(any(feature = "bcp-008-01", feature = "bcp-008-02", feature = "is-14"))]
 pub(crate) use methods;
 
 /// `NcObject`: the base class of all classes.

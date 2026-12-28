@@ -17,6 +17,7 @@ Each specification has its own cargo feature and module, with a submodule for ea
 | [IS-08 Audio Channel Mapping](https://specs.amwa.tv/is-08/)                      | `is-08` (default)      | `is_08::v1_0`                                              |
 | [IS-09 System Parameters](https://specs.amwa.tv/is-09/)                          | `is-09` (default)      | `is_09::v1_0`                                              |
 | [IS-12 NMOS Control Protocol](https://specs.amwa.tv/is-12/)                      | `is-12` (default)      | `is_12::v1_0`                                              |
+| [IS-14 Device Configuration](https://specs.amwa.tv/is-14/)                       | `is-14` (default)      | `is_14::v1_0`                                              |
 | [BCP-002-01 Natural Grouping](https://specs.amwa.tv/bcp-002-01/)                 | `bcp-002-01` (default) | `bcp_002_01::v1_0`                                         |
 | [BCP-002-02 Asset Distinguishing Information](https://specs.amwa.tv/bcp-002-02/) | `bcp-002-02` (default) | `bcp_002_02::v1_0`                                         |
 | [BCP-004-01 Receiver Capabilities](https://specs.amwa.tv/bcp-004-01/)            | `bcp-004-01` (default) | `bcp_004_01::v1_0`                                         |
@@ -59,9 +60,10 @@ With BCP-004-01, `Receiver::check_compatibility` tells whether a receiver accept
 sender, see the documentation of the `bcp_004_01` module.
 
 IS-12 messages access the objects of the control framework, which is why `is-12` enables `ms-05-02`.
-The methods of the standard classes are types, so commands and responses can be created and evaluated
-in a type-safe way, see the documentation of the `is_12` module. BCP-008-01 and BCP-008-02 add the
-classes for monitoring receivers and senders.
+The methods of the standard classes are types, so commands and responses can be created and
+evaluated in a type-safe way, see the documentation of the `is_12` module. BCP-008-01 and BCP-008-02
+add the classes for monitoring receivers and senders. IS-14 provides access to the same objects via
+HTTP, including backup and restoration.
 
 Types shared between specifications are in the `common` module, which is always available.
 

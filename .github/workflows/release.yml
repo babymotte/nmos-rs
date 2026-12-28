@@ -29,6 +29,7 @@ jobs:
           - --no-default-features --features is-08
           - --no-default-features --features is-09
           - --no-default-features --features is-12
+          - --no-default-features --features is-14
           - --no-default-features --features bcp-002-01
           - --no-default-features --features bcp-002-02
           - --no-default-features --features bcp-004-01
