@@ -1,6 +1,6 @@
 [package]
 name = "nmos-rs"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 authors = ["Michael Bachmann <mbachmann@bbmsoft.net>"]
 description = "Rust types for the AMWA NMOS specifications"
@@ -21,7 +21,7 @@ uuid = { version = "1.30.0", features = ["serde"] }
 jsonschema = { version = "0.68.0", default-features = false }
 
 [[test]]
-name = "is_04_v1_3"
+name = "is_04"
 required-features = ["is-04"]
 
 [package.metadata.docs.rs]

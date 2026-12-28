@@ -4,16 +4,6 @@
 //!   make up the data model. [`Resource`] is any one of them.
 //! * [`node_api`], [`registration_api`] and [`query_api`] contain the requests and responses which
 //!   are specific to the respective API.
-//!
-//! # Leniency
-//!
-//! Attributes required by the JSON schemas must be present. The following constraints are *not*
-//! enforced:
-//!
-//! * UUIDs are not checked for their version and variant
-//! * URIs and hostnames are plain strings
-//! * lists may be empty where the schema demands at least one element
-//! * the media types in [`ReceiverCaps`] are not checked against the receiver's format
 
 pub mod node_api;
 pub mod query_api;

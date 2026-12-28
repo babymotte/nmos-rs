@@ -10,9 +10,9 @@ functionality.
 
 Each specification has its own cargo feature and module, with a submodule for each API version.
 
-| Specification                                                                 | Feature           | Modules       |
-|-------------------------------------------------------------------------------|-------------------|---------------|
-| [IS-04 Discovery & Registration](https://specs.amwa.tv/is-04/)                | `is-04` (default) | `is_04::v1_3` |
+| Specification                                                  | Feature           | Modules                                                  |
+|----------------------------------------------------------------|-------------------|----------------------------------------------------------|
+| [IS-04 Discovery & Registration](https://specs.amwa.tv/is-04/) | `is-04` (default) | `is_04::v1_0`, `is_04::v1_1`, `is_04::v1_2`, `is_04::v1_3` |
 
 Types shared between specifications are in the `common` module, which is always available.
 
@@ -51,5 +51,5 @@ if let FlowDetails::RawAudio(audio) = &flow.details {
 ## Tests
 
 `tests/data` contains the JSON schemas and examples published by AMWA (Apache License 2.0, see the
-`LICENSE` and `NOTICE` files in there). The tests verify that the examples survive a round trip
+`LICENSE` and `NOTICE` files in there), taken from the `v1.x.x` branches of the respective repository. The tests verify that the examples survive a round trip
 through the types of this crate, and that the output conforms to the schemas.
